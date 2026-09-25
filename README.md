@@ -515,22 +515,41 @@ cd QRARG-AKI
 
 # 🐳 Run with Docker Compose
 
-Build and start all services:
+Make sure Docker Desktop is running, then run these commands from the repository root:
+
+Build the images and start all services in the foreground:
 
 ```bash
 docker compose up --build
 ```
 
-Run in detached mode:
+To start the services in the background instead:
 
 ```bash
 docker compose up -d --build
 ```
 
-Stop the services:
+The application is then available at:
+
+* Frontend: http://localhost:5173
+* Backend API: http://localhost:5001
+
+View service logs when running in detached mode:
+
+```bash
+docker compose logs -f
+```
+
+Stop and remove the containers and network:
 
 ```bash
 docker compose down
+```
+
+To also remove the Docker volumes created for MongoDB and shared uploads:
+
+```bash
+docker compose down -v
 ```
 
 ---
