@@ -1,0 +1,9 @@
+flask
+pymongo
+pandas
+numpy
+scikit-learn
+joblib
+python-dotenv
+requests
+openpyxl

@@ -1,0 +1,45 @@
+🔄 Job polling started...
+🚀 AKI Python Worker starting on port 8000
+ * Serving Flask app 'main'
+ * Debug mode: off
+[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:8000
+ * Running on http://192.168.0.101:8000
+[33mPress CTRL+C to quit[0m
+127.0.0.1 - - [25/Sep/2026 22:50:36] "POST /process HTTP/1.1" 200 -
+/Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_Python_Worker/venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_Python_Worker/venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_Python_Worker/venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_Python_Worker/venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_Python_Worker/venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_Python_Worker/venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_Python_Worker/venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_Python_Worker/venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_Python_Worker/venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_Python_Worker/venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_Python_Worker/venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_Python_Worker/venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+127.0.0.1 - - [25/Sep/2026 22:50:43] "POST /process HTTP/1.1" 200 -
+127.0.0.1 - - [25/Sep/2026 22:50:50] "POST /process HTTP/1.1" 200 -
+127.0.0.1 - - [25/Sep/2026 22:50:58] "POST /process HTTP/1.1" 200 -
+/Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_Python_Worker/venv/lib/python3.9/site-packages/sklearn/linear_model/_base.py:279: RuntimeWarning: divide by zero encountered in matmul
+  return X @ coef_ + self.intercept_
+/Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_Python_Worker/venv/lib/python3.9/site-packages/sklearn/linear_model/_base.py:279: RuntimeWarning: overflow encountered in matmul
+  return X @ coef_ + self.intercept_
+/Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_Python_Worker/venv/lib/python3.9/site-packages/sklearn/linear_model/_base.py:279: RuntimeWarning: invalid value encountered in matmul
+  return X @ coef_ + self.intercept_
+127.0.0.1 - - [25/Sep/2026 22:51:56] "POST /process HTTP/1.1" 200 -
+127.0.0.1 - - [25/Sep/2026 22:56:26] "POST /process HTTP/1.1" 200 -

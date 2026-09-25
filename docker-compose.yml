@@ -1,0 +1,64 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:6
+    container_name: aki_mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - aki_mongo_data:/data/db
+    networks:
+      - aki_network
+
+  backend:
+    build: ./AKI_Backend
+    container_name: aki_backend
+    ports:
+      - "5001:5001"
+    environment:
+      - PORT=5001
+      - MONGODB_URI=mongodb://mongodb:27017/aki_db
+      - PYTHON_WORKER_URL=http://python_worker:8000
+    volumes:
+      - shared_uploads:/app/AKI_Backend/uploads
+    depends_on:
+      - mongodb
+    networks:
+      - aki_network
+    restart: unless-stopped
+
+  python_worker:
+    build: ./AKI_Python_Worker
+    container_name: aki_python_worker
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      - MONGODB_URI=mongodb://mongodb:27017/aki_db
+    volumes:
+      - shared_uploads:/app/AKI_Backend/uploads
+    depends_on:
+      - mongodb
+    networks:
+      - aki_network
+    restart: unless-stopped
+
+  frontend:
+    build: ./AKI_new_ui
+    container_name: aki_frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    networks:
+      - aki_network
+    restart: unless-stopped
+
+volumes:
+  aki_mongo_data:
+  shared_uploads:
+
+networks:
+  aki_network:
+    driver: bridge

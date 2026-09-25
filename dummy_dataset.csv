@@ -1,0 +1,11 @@
+id,age,salary,city,joined,target
+1,25,50000.0,NY,yes,0
+2,30,60000.0,LA,no,1
+3,35,70000.0,Chicago,yes,1
+4,40,80000.0,Houston,no,0
+5,,90000.0,Miami,yes,1
+6,28,55000.0,NY,yes,0
+7,,65000.0,LA,no,1
+8,32,75000.0,Chicago,yes,1
+9,45,85000.0,Houston,no,0
+10,50,95000.0,Miami,yes,1

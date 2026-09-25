@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AKI Admin</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg-body:#07070a; --bg-sidebar:#0d0d10; --bg-card:#131316; --bg-input:#1b1b1f;
+    --border:#242429; --border-soft:#1c1c20;
+    --red:#ff3b30; --red-dim:rgba(255,59,48,.13); --red-dark:#c9271d;
+    --text:#f2f2f4; --muted:#8b8b95; --muted-dim:#5c5c66;
+    --green:#3ddc84; --green-bg:rgba(61,220,132,.12);
+    --gold:#f2c14e; --blue:#4fa8ff; --blue-bg:rgba(79,168,255,.12);
+    --radius:10px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;}
+  ::-webkit-scrollbar{width:8px;height:8px;}
+  ::-webkit-scrollbar-thumb{background:#232327;border-radius:4px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  body{background:var(--bg-body);color:var(--text);height:100vh;overflow:hidden;}
+  a{color:inherit;}
+
+  /* ---------- LOGIN ---------- */
+  #loginScreen{
+    height:100vh;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 20% 20%, rgba(255,59,48,.07), transparent 45%),
+               radial-gradient(circle at 80% 80%, rgba(79,168,255,.05), transparent 45%),
+               var(--bg-body);
+  }
+  .login-card{
+    width:380px;background:var(--bg-card);border:1px solid var(--border);
+    border-radius:var(--radius);padding:36px 32px;
+  }
+  .login-brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;letter-spacing:.5px;color:var(--red);margin-bottom:6px;}
+  .login-sub{color:var(--muted);font-size:13px;margin-bottom:26px;}
+  .login-error{
+    display:none;background:rgba(255,59,48,.1);border:1px solid var(--red);color:#ff8a83;
+    font-size:13px;padding:10px 12px;border-radius:8px;margin-bottom:16px;
+  }
+
+  /* ---------- SHELL ---------- */
+  #appShell{display:none;height:100vh;}
+  .app{display:flex;height:100%;}
+  .sidebar{
+    width:264px;flex-shrink:0;background:var(--bg-sidebar);border-right:1px solid var(--border);
+    display:flex;flex-direction:column;
+  }
+  .brand{
+    padding:22px 24px;font-size:18px;font-weight:800;letter-spacing:.5px;color:var(--red);
+    display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);
+  }
+  .mini-stats{padding:18px 24px;background:#000;border-bottom:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .mini-stat h4{font-size:11px;color:var(--muted);font-weight:500;margin-bottom:4px;text-transform:none;}
+  .mini-stat span{font-size:18px;font-weight:700;}
+  .mini-stat .warn{color:var(--gold);}
+  nav.nav-links{list-style:none;padding:14px 0;flex:1;overflow-y:auto;}
+  .nav-item{
+    padding:12px 24px;color:var(--muted);cursor:pointer;display:flex;align-items:center;gap:12px;
+    font-size:14.5px;border-left:3px solid transparent;transition:.15s;position:relative;
+  }
+  .nav-item:hover{color:var(--text);background:rgba(255,255,255,.03);}
+  .nav-item.active{color:var(--text);background:var(--red-dim);border-left-color:var(--red);}
+  .nav-item i{width:16px;text-align:center;}
+  .nav-badge{
+    margin-left:auto;background:var(--red);color:#fff;font-size:11px;font-weight:700;
+    border-radius:20px;padding:1px 7px;
+  }
+  .sidebar-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:10px;align-items:center;}
+  .sidebar-footer .who{flex:1;min-width:0;}
+  .sidebar-footer .who .email{font-size:12.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .sidebar-footer .who .role{font-size:11px;color:var(--muted);}
+
+  main.content{flex:1;padding:28px 34px;overflow-y:auto;}
+  .view{display:none;animation:fade .25s ease;}
+  .view.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+  .page-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;gap:16px;flex-wrap:wrap;}
+  .page-head h1{font-size:22px;font-weight:700;}
+  .page-head p{color:var(--muted);font-size:13px;margin-top:3px;}
+
+  .btn{
+    padding:9px 15px;border-radius:8px;border:1px solid transparent;cursor:pointer;
+    font-weight:600;font-size:13.5px;display:inline-flex;align-items:center;gap:7px;transition:.15s;
+    background:var(--bg-input);color:var(--text);
+  }
+  .btn:hover{filter:brightness(1.15);}
+  .btn:disabled{opacity:.5;cursor:not-allowed;}
+  .btn-primary{background:var(--red);color:#fff;}
+  .btn-outline{background:transparent;border:1px solid var(--border);color:var(--muted);}
+  .btn-outline:hover{border-color:#444;color:var(--text);}
+  .btn-ghost-red{background:transparent;border:1px solid rgba(255,59,48,.4);color:var(--red);}
+  .btn-ghost-green{background:transparent;border:1px solid rgba(61,220,132,.4);color:var(--green);}
+  .btn-sm{padding:6px 11px;font-size:12.5px;}
+  .btn-icon{padding:8px 10px;}
+
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px;}
+  .kpi{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;}
+  .kpi .top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+  .kpi .icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;}
+  .kpi h4{font-size:12.5px;color:var(--muted);font-weight:500;margin-bottom:6px;}
+  .kpi .val{font-size:25px;font-weight:700;}
+  .kpi .delta{font-size:11.5px;color:var(--green);margin-top:4px;}
+
+  .card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:20px;}
+  .card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+  .card-head h3{font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px;}
+  .card-head .sub{font-size:12px;color:var(--muted);}
+
+  .grid-2{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;}
+
+  .banner{padding:12px 16px;border-radius:8px;font-size:13.5px;margin-bottom:18px;display:flex;align-items:center;gap:10px;}
+  .banner-success{background:var(--green-bg);color:var(--green);border:1px solid rgba(61,220,132,.35);}
+  .banner-info{background:var(--blue-bg);color:var(--blue);border:1px solid rgba(79,168,255,.35);}
+  .banner-warn{background:rgba(242,193,78,.1);color:var(--gold);border:1px solid rgba(242,193,78,.35);}
+  .banner-error{background:rgba(255,59,48,.1);color:#ff8a83;border:1px solid rgba(255,59,48,.35);}
+
+  table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  th{text-align:left;padding:10px 12px;color:var(--muted);font-weight:500;border-bottom:1px solid var(--border);font-size:12px;}
+  td{padding:12px;border-bottom:1px solid var(--border-soft);color:#dcdce0;vertical-align:middle;}
+  tr:last-child td{border-bottom:none;}
+  .table-wrap{overflow-x:auto;}
+
+  .badge{padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;display:inline-block;}
+  .badge-green{background:var(--green-bg);color:var(--green);}
+  .badge-blue{background:var(--blue-bg);color:var(--blue);}
+  .badge-gold{background:rgba(242,193,78,.12);color:var(--gold);}
+  .badge-muted{background:rgba(255,255,255,.06);color:var(--muted);}
+
+  .tx-id{font-family:'Consolas',monospace;background:#000;padding:3px 8px;border-radius:6px;font-size:12px;color:var(--gold);}
+
+  .toolbar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+  .toolbar input[type=text]{flex:1;min-width:200px;}
+
+  input,select,textarea{
+    width:100%;background:var(--bg-input);border:1px solid var(--border);color:var(--text);
+    padding:10px 12px;border-radius:8px;font-size:13.5px;outline:none;
+  }
+  input:focus,select:focus,textarea:focus{border-color:var(--red);}
+  label{display:block;color:var(--muted);font-size:12.5px;margin-bottom:7px;}
+  .form-group{margin-bottom:16px;}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+
+  .accordion-row{cursor:pointer;transition:.15s;}
+  .accordion-row:hover td{background:rgba(255,255,255,.02);}
+  .accordion-row .chev{transition:.2s;color:var(--muted);font-size:11px;}
+  .accordion-row.open .chev{transform:rotate(90deg);color:var(--red);}
+  .detail-row{display:none;}
+  .detail-row.show{display:table-row;}
+  .detail-row td{padding:0;border-bottom:1px solid var(--border);}
+  .detail-inner{padding:18px 20px;background:#000;}
+  .stat-mini-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px;}
+  .stat-mini{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:12px 14px;}
+  .stat-mini label{font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px;}
+  .stat-mini div{font-weight:700;font-size:15px;}
+
+  .empty-state{text-align:center;padding:50px 20px;color:var(--muted);}
+  .empty-state i{font-size:32px;margin-bottom:12px;display:block;color:var(--muted-dim);}
+
+  .plan-row{display:grid;grid-template-columns:1.3fr 1fr 1fr 1.6fr auto;gap:10px;margin-bottom:10px;align-items:start;}
+
+  .toast-stack{position:fixed;bottom:24px;right:24px;display:flex;flex-direction:column;gap:10px;z-index:999;}
+  .toast{
+    background:var(--bg-card);border:1px solid var(--border);border-left:3px solid var(--green);
+    padding:12px 16px;border-radius:8px;font-size:13px;min-width:240px;box-shadow:0 6px 18px rgba(0,0,0,.4);
+    animation:slideIn .25s ease;
+  }
+  .toast.error{border-left-color:var(--red);}
+  @keyframes slideIn{from{opacity:0;transform:translateX(20px);}to{opacity:1;transform:translateX(0);}}
+
+  .modal-overlay{
+    display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:998;
+    align-items:center;justify-content:center;
+  }
+  .modal-overlay.show{display:flex;}
+  .modal-box{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);width:400px;padding:24px;}
+  .modal-box h3{font-size:16px;margin-bottom:6px;}
+  .modal-box p{color:var(--muted);font-size:13px;margin-bottom:16px;}
+  .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;}
+
+  .loading-line{color:var(--muted);font-size:13px;padding:20px;text-align:center;}
+  .spin{animation:spin 1s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  @media(max-width:900px){
+    .kpi-grid{grid-template-columns:1fr 1fr;}
+    .grid-2{grid-template-columns:1fr;}
+    .sidebar{width:210px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-brand"><i class="fa-solid fa-layer-group"></i> AKI ADMIN</div>
+    <div class="login-sub">Sign in with an account that has admin access.</div>
+    <div class="login-error" id="loginError"></div>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="handleLogin()" id="loginBtn">
+      <i class="fa-solid fa-right-to-bracket"></i> Sign in
+    </button>
+    <div class="form-group" style="margin-top:18px;margin-bottom:0;">
+      <label>API base URL</label>
+      <input type="text" id="apiBaseInput" placeholder="http://localhost:5001">
+    </div>
+  </div>
+</div>
+
+<!-- ============ APP SHELL ============ -->
+<div id="appShell">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><i class="fa-solid fa-layer-group"></i> AKI ADMIN</div>
+
+      <div class="mini-stats">
+        <div class="mini-stat"><h4><i class="fa-solid fa-users"></i> Users</h4><span id="statUsersMini">–</span></div>
+        <div class="mini-stat"><h4><i class="fa-solid fa-bell"></i> Pending</h4><span class="warn" id="statPendingMini">–</span></div>
+        <div class="mini-stat"><h4><i class="fa-solid fa-circle" style="color:var(--green);font-size:8px;"></i> Active</h4><span id="statActiveMini">–</span></div>
+        <div class="mini-stat"><h4><i class="fa-solid fa-coins"></i> Revenue</h4><span id="statRevenueMini">–</span></div>
+      </div>
+
+      <ul class="nav-links">
+        <li class="nav-item active" data-view="dashboard" onclick="switchView('dashboard',this)">
+          <i class="fa-solid fa-gauge-high"></i> Dashboard
+        </li>
+        <li class="nav-item" data-view="payments" onclick="switchView('payments',this)">
+          <i class="fa-solid fa-money-check-dollar"></i> Payment Requests
+          <span class="nav-badge" id="pendingBadge" style="display:none;">0</span>
+        </li>
+        <li class="nav-item" data-view="users" onclick="switchView('users',this)">
+          <i class="fa-solid fa-users"></i> Users
+        </li>
+        <li class="nav-item" data-view="settings" onclick="switchView('settings',this)">
+          <i class="fa-solid fa-gear"></i> Settings
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="who">
+          <div class="email" id="whoEmail">–</div>
+          <div class="role">Admin session</div>
+        </div>
+        <button class="btn btn-outline btn-icon" title="Refresh" onclick="refreshAll()"><i class="fa-solid fa-arrows-rotate"></i></button>
+        <button class="btn btn-outline btn-icon" title="Log out" onclick="logout()"><i class="fa-solid fa-power-off"></i></button>
+      </div>
+    </aside>
+
+    <main class="content">
+
+      <!-- ---------------- DASHBOARD ---------------- -->
+      <section id="view-dashboard" class="view active">
+        <div class="page-head">
+          <div>
+            <h1>Dashboard</h1>
+            <p>Overview of users, revenue and pending requests.</p>
+          </div>
+          <button class="btn btn-outline" onclick="refreshAll()"><i class="fa-solid fa-arrows-rotate"></i> Refresh</button>
+        </div>
+
+        <div id="connError"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="top"><h4>Total Users</h4><div class="icon" style="background:var(--blue-bg);color:var(--blue);"><i class="fa-solid fa-users"></i></div></div>
+            <div class="val" id="kpiTotalUsers">–</div>
+          </div>
+          <div class="kpi">
+            <div class="top"><h4>Total Revenue</h4><div class="icon" style="background:rgba(242,193,78,.12);color:var(--gold);"><i class="fa-solid fa-coins"></i></div></div>
+            <div class="val" id="kpiRevenue">–</div>
+          </div>
+          <div class="kpi">
+            <div class="top"><h4>Pending Requests</h4><div class="icon" style="background:var(--red-dim);color:var(--red);"><i class="fa-solid fa-bell"></i></div></div>
+            <div class="val" id="kpiPending">–</div>
+          </div>
+          <div class="kpi">
+            <div class="top"><h4>Projects Granted</h4><div class="icon" style="background:var(--green-bg);color:var(--green);"><i class="fa-solid fa-diagram-project"></i></div></div>
+            <div class="val" id="kpiProjects">–</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3><i class="fa-solid fa-chart-line"></i> Signups — last 14 days</h3></div>
+            <canvas id="signupChart" height="150"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3><i class="fa-solid fa-clock"></i> Latest Payment Requests</h3></div>
+            <div id="dashRecentPayments"><div class="loading-line">Loading…</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------------- PAYMENT REQUESTS ---------------- -->
+      <section id="view-payments" class="view">
+        <div class="page-head">
+          <div>
+            <h1>Payment Requests</h1>
+            <p>Users send their bKash transaction ID here. Approve to grant projects, or reject.</p>
+          </div>
+        </div>
+        <div id="paymentsBanner"></div>
+        <div class="card">
+          <div class="table-wrap">
+            <table id="paymentsTable">
+              <thead>
+                <tr>
+                  <th>User</th><th>Plan</th><th>Amount</th><th>Transaction ID</th><th>Requested</th><th style="text-align:right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="paymentsBody">
+                <tr><td colspan="6" class="loading-line">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------------- USERS ---------------- -->
+      <section id="view-users" class="view">
+        <div class="page-head">
+          <div>
+            <h1>User Management</h1>
+            <p>All registered users, their plan and project usage.</p>
+          </div>
+        </div>
+
+        <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+          <div class="kpi"><h4>Total Users</h4><div class="val" id="uTotal">–</div></div>
+          <div class="kpi"><h4>Paid Users</h4><div class="val" id="uPaid">–</div></div>
+          <div class="kpi"><h4>Free Users</h4><div class="val" id="uFree">–</div></div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <input type="text" id="userSearch" placeholder="Search by email or name…" oninput="renderUsers()">
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:30px;"></th>
+                  <th>Email</th><th>Name</th><th>Projects</th><th>Total Paid</th><th>Joined</th><th style="text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="usersBody">
+                <tr><td colspan="7" class="loading-line">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------------- SETTINGS ---------------- -->
+      <section id="view-settings" class="view">
+        <div class="page-head">
+          <div>
+            <h1>Platform Settings</h1>
+            <p>Login page text, announcement, free tier and pricing plans.</p>
+          </div>
+          <button class="btn btn-primary" onclick="saveSettings()"><i class="fa-solid fa-floppy-disk"></i> Save Changes</button>
+        </div>
+        <div id="settingsBanner"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3><i class="fa-solid fa-sliders"></i> General</h3></div>
+            <div class="form-group">
+              <label>Announcement (shown to users)</label>
+              <textarea id="setAnnouncement" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+              <label>Login page welcome text</label>
+              <textarea id="setLoginText" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+              <label>Developer / footer info</label>
+              <input type="text" id="setDeveloperInfo">
+            </div>
+            <div class="form-group" style="max-width:200px;">
+              <label>Free projects on signup</label>
+              <input type="number" id="setFreeProject" min="0">
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3><i class="fa-solid fa-tags"></i> Pricing Plans</h3>
+              <button class="btn btn-outline btn-sm" onclick="addPlanRow()"><i class="fa-solid fa-plus"></i> Add plan</button>
+            </div>
+            <div class="plan-row" style="color:var(--muted);font-size:11px;margin-bottom:6px;">
+              <span>Plan name</span><span>Price (৳)</span><span>Projects</span><span>Description</span><span></span>
+            </div>
+            <div id="plansList"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ============ APPROVE MODAL ============ -->
+<div class="modal-overlay" id="approveModal">
+  <div class="modal-box">
+    <h3><i class="fa-solid fa-circle-check" style="color:var(--green);"></i> Approve payment</h3>
+    <p id="approveModalSub">Confirm the transaction and set how many project slots to grant.</p>
+    <div class="form-group">
+      <label>Project slots to grant</label>
+      <input type="number" id="approveProjects" min="0">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeApproveModal()">Cancel</button>
+      <button class="btn btn-primary" id="approveConfirmBtn" onclick="confirmApprove()"><i class="fa-solid fa-check"></i> Approve & Assign</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toastStack"></div>
+
+<script>
+/* =========================================================================
+   AKI ADMIN — vanilla JS, talks to the existing AKI_Backend REST API.
+
+   NOTE ON BACKEND:
+   Approving a payment request needs to (a) mark that payment_history entry
+   as handled and (b) grant project slots to that user, atomically. The
+   current AKI_Backend/routes/admin.js does not have an endpoint for that
+   yet (only /settings, /users, /users/:id/projects exist). Everything else
+   on this page works against endpoints that already exist. Add this block
+   to AKI_Backend/routes/admin.js (before `module.exports = router;`) so the
+   Approve / Reject buttons on the Payment Requests tab work:
+
+   ---------------------------------------------------------------------
+   // PUT /api/admin/payment-requests/:userId/:index/approve
+   router.put('/payment-requests/:userId/:index/approve', adminAuth, async (req, res) => {
+       try {
+           const { projects } = req.body;
+           const user = await User.findById(req.params.userId);
+           if (!user) return res.status(404).json({ message: 'User not found' });
+           const entry = user.payment_history[req.params.index];
+           if (!entry) return res.status(404).json({ message: 'Payment entry not found' });
+
+           entry.request_handled = true;
+           entry.date_of_access = new Date();
+           user.usage.no_of_projects += (projects || 0);
+           await user.save();
+
+           res.json({ message: 'Approved', no_of_projects: user.usage.no_of_projects });
+       } catch (err) {
+           res.status(500).json({ message: err.message });
+       }
+   });
+
+   // PUT /api/admin/payment-requests/:userId/:index/reject
+   router.put('/payment-requests/:userId/:index/reject', adminAuth, async (req, res) => {
+       try {
+           const user = await User.findById(req.params.userId);
+           if (!user) return res.status(404).json({ message: 'User not found' });
+           const entry = user.payment_history[req.params.index];
+           if (!entry) return res.status(404).json({ message: 'Payment entry not found' });
+
+           entry.request_handled = true; // reviewed, no projects granted
+           await user.save();
+
+           res.json({ message: 'Rejected' });
+       } catch (err) {
+           res.status(500).json({ message: err.message });
+       }
+   });
+   ---------------------------------------------------------------------
+   Until that's added, Approve/Reject will show an error toast (the rest
+   of the dashboard — users, stats, chart, settings — works today).
+========================================================================= */
+
+let API_BASE = localStorage.getItem('aki_api_base') || 'http://localhost:5001';
+let TOKEN = localStorage.getItem('aki_token') || null;
+let CURRENT_ADMIN = null;
+
+let STATE = { users: [], settings: null, pending: [] };
+let chartInstance = null;
+
+document.getElementById('apiBaseInput').value = API_BASE;
+
+async function apiFetch(path, options = {}) {
+  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+  if (TOKEN) headers['Authorization'] = `Bearer ${TOKEN}`;
+  const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+  let data;
+  try { data = await res.json(); } catch { data = {}; }
+  if (!res.ok) throw new Error(data.message || `HTTP ${res.status}`);
+  return data;
+}
+
+function toast(msg, isError = false) {
+  const stack = document.getElementById('toastStack');
+  const el = document.createElement('div');
+  el.className = 'toast' + (isError ? ' error' : '');
+  el.innerHTML = `<i class="fa-solid ${isError ? 'fa-triangle-exclamation' : 'fa-circle-check'}" style="color:${isError ? 'var(--red)' : 'var(--green)'};margin-right:8px;"></i>${msg}`;
+  stack.appendChild(el);
+  setTimeout(() => el.remove(), 4200);
+}
+
+function fmtMoney(n) { return '৳ ' + Number(n || 0).toLocaleString(); }
+function fmtDate(d) { if (!d) return '—'; const dt = new Date(d); return dt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); }
+function fullName(u) { return [u.basic?.first_name, u.basic?.last_name].filter(Boolean).join(' ') || '—'; }
+
+/* ---------------- AUTH ---------------- */
+async function handleLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const errBox = document.getElementById('loginError');
+  const btn = document.getElementById('loginBtn');
+  API_BASE = document.getElementById('apiBaseInput').value.trim() || API_BASE;
+  localStorage.setItem('aki_api_base', API_BASE);
+  errBox.style.display = 'none';
+
+  if (!email || !password) { errBox.textContent = 'Enter email and password.'; errBox.style.display = 'flex'; return; }
+
+  btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner spin"></i> Signing in…';
+  try {
+    const data = await apiFetch('/api/auth/signin', { method: 'POST', body: JSON.stringify({ email, password }) });
+    TOKEN = data.token;
+    CURRENT_ADMIN = data.user;
+    localStorage.setItem('aki_token', TOKEN);
+    localStorage.setItem('aki_user', JSON.stringify(CURRENT_ADMIN));
+    enterApp();
+  } catch (err) {
+    errBox.textContent = err.message || 'Sign in failed.';
+    errBox.style.display = 'flex';
+  } finally {
+    btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Sign in';
+  }
+}
+
+function logout() {
+  localStorage.removeItem('aki_token');
+  localStorage.removeItem('aki_user');
+  TOKEN = null; CURRENT_ADMIN = null;
+  document.getElementById('appShell').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+}
+
+function enterApp() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appShell').style.display = 'block';
+  document.getElementById('whoEmail').textContent = CURRENT_ADMIN?.email || '—';
+  refreshAll();
+}
+
+/* Try to restore an existing session (e.g. shared with the main site) */
+(function tryRestoreSession() {
+  const savedUser = localStorage.getItem('aki_user');
+  if (TOKEN && savedUser) {
+    try { CURRENT_ADMIN = JSON.parse(savedUser); } catch {}
+    enterApp();
+  }
+})();
+
+/* ---------------- NAV ---------------- */
+function switchView(view, el) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  el.classList.add('active');
+}
+
+/* ---------------- DATA LOADING ---------------- */
+async function refreshAll() {
+  document.getElementById('connError').innerHTML = '';
+  try {
+    const [usersRes, settingsRes] = await Promise.all([
+      apiFetch('/api/admin/users'),
+      apiFetch('/api/admin/settings')
+    ]);
+    STATE.users = usersRes.users || [];
+    STATE.settings = settingsRes;
+    computePending();
+    renderDashboard();
+    renderUsers();
+    renderPayments();
+    renderSettings();
+  } catch (err) {
+    document.getElementById('connError').innerHTML =
+      `<div class="banner banner-error"><i class="fa-solid fa-plug-circle-xmark"></i> Couldn't reach the API at ${API_BASE} — ${err.message}</div>`;
+    toast('Failed to load data: ' + err.message, true);
+  }
+}
+
+function computePending() {
+  const pending = [];
+  STATE.users.forEach(u => {
+    (u.payment_history || []).forEach((entry, idx) => {
+      if (!entry.request_handled) pending.push({ user: u, entry, index: idx });
+    });
+  });
+  pending.sort((a, b) => new Date(b.entry.date_of_requested) - new Date(a.entry.date_of_requested));
+  STATE.pending = pending;
+}
+
+/* ---------------- DASHBOARD ---------------- */
+function renderDashboard() {
+  const users = STATE.users;
+  const totalRevenue = users.reduce((sum, u) => sum + (u.payment_history || []).reduce((s, p) => s + (Number(p.price) || 0), 0), 0);
+  const totalProjects = users.reduce((sum, u) => sum + (u.usage?.no_of_projects || 0), 0);
+  const activeCount = users.filter(u => (u.payment_history || []).some(p => Number(p.price) > 0)).length;
+
+  document.getElementById('kpiTotalUsers').textContent = users.length;
+  document.getElementById('kpiRevenue').textContent = fmtMoney(totalRevenue);
+  document.getElementById('kpiPending').textContent = STATE.pending.length;
+  document.getElementById('kpiProjects').textContent = totalProjects;
+
+  document.getElementById('statUsersMini').textContent = users.length;
+  document.getElementById('statPendingMini').textContent = STATE.pending.length;
+  document.getElementById('statActiveMini').textContent = activeCount;
+  document.getElementById('statRevenueMini').textContent = fmtMoney(totalRevenue);
+
+  const badge = document.getElementById('pendingBadge');
+  if (STATE.pending.length > 0) { badge.style.display = 'inline-block'; badge.textContent = STATE.pending.length; }
+  else badge.style.display = 'none';
+
+  renderSignupChart();
+  renderRecentPayments();
+}
+
+function renderSignupChart() {
+  const days = [];
+  const counts = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i);
+    days.push(d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }));
+    counts.push(0);
+  }
+  STATE.users.forEach(u => {
+    const regDate = u.basic?.reg_date; if (!regDate) return;
+    const d = new Date(regDate); d.setHours(0, 0, 0, 0);
+    for (let i = 0; i < 14; i++) {
+      const target = new Date(); target.setHours(0, 0, 0, 0); target.setDate(target.getDate() - (13 - i));
+      if (d.getTime() === target.getTime()) counts[i]++;
+    }
+  });
+
+  const ctx = document.getElementById('signupChart').getContext('2d');
+  if (chartInstance) chartInstance.destroy();
+  chartInstance = new Chart(ctx, {
+    type: 'line',
+    data: { labels: days, datasets: [{ label: 'Signups', data: counts, borderColor: '#ff3b30', backgroundColor: 'rgba(255,59,48,.1)', fill: true, tension: .3, pointRadius: 3 }] },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, ticks: { color: '#8b8b95', precision: 0 }, grid: { color: '#1c1c20' } },
+        x: { ticks: { color: '#8b8b95' }, grid: { color: '#1c1c20' } }
+      }
+    }
+  });
+}
+
+function renderRecentPayments() {
+  const box = document.getElementById('dashRecentPayments');
+  const recent = STATE.pending.slice(0, 5);
+  if (recent.length === 0) {
+    box.innerHTML = `<div class="empty-state" style="padding:20px;"><i class="fa-solid fa-champagne-glasses"></i>No pending requests right now.</div>`;
+    return;
+  }
+  box.innerHTML = recent.map(p => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border-soft);">
+      <div>
+        <div style="font-size:13.5px;">${p.user.email}</div>
+        <div style="font-size:11.5px;color:var(--muted);">${p.entry.plan || 'Unknown plan'} · <span class="tx-id">${p.entry.tx_id || '—'}</span></div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-weight:600;color:var(--gold);">${fmtMoney(p.entry.price)}</div>
+        <div style="font-size:11px;color:var(--muted);">${fmtDate(p.entry.date_of_requested)}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ---------------- PAYMENT REQUESTS ---------------- */
+function renderPayments() {
+  const body = document.getElementById('paymentsBody');
+  const banner = document.getElementById('paymentsBanner');
+  if (STATE.pending.length === 0) {
+    banner.innerHTML = `<div class="banner banner-success"><i class="fa-solid fa-champagne-glasses"></i> No pending payment requests!</div>`;
+    body.innerHTML = `<tr><td colspan="6"><div class="empty-state"><i class="fa-solid fa-inbox"></i>Nothing to review.</div></td></tr>`;
+    return;
+  }
+  banner.innerHTML = `<div class="banner banner-warn"><i class="fa-solid fa-bell"></i> ${STATE.pending.length} request(s) waiting for approval.</div>`;
+  body.innerHTML = STATE.pending.map((p, i) => `
+    <tr>
+      <td>
+        <div style="font-weight:500;color:#fff;">${p.user.email}</div>
+        <div style="font-size:11.5px;color:var(--muted);">${fullName(p.user)}</div>
+      </td>
+      <td><span class="badge badge-blue">${p.entry.plan || '—'}</span></td>
+      <td style="color:var(--gold);font-weight:600;">${fmtMoney(p.entry.price)}</td>
+      <td><span class="tx-id">${p.entry.tx_id || '—'}</span></td>
+      <td>${fmtDate(p.entry.date_of_requested)}</td>
+      <td style="text-align:right;white-space:nowrap;">
+        <button class="btn btn-ghost-green btn-sm" onclick="openApproveModal(${i})"><i class="fa-solid fa-check"></i> Approve</button>
+        <button class="btn btn-ghost-red btn-sm" onclick="rejectPayment(${i})"><i class="fa-solid fa-xmark"></i> Reject</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+let approveTarget = null;
+function planProjectsFor(planName) {
+  const match = (STATE.settings?.plans || []).find(p => p.plan_name === planName);
+  return match ? match.projects : 1;
+}
+function openApproveModal(pendingIdx) {
+  approveTarget = STATE.pending[pendingIdx];
+  document.getElementById('approveModalSub').textContent =
+    `${approveTarget.user.email} paid ${fmtMoney(approveTarget.entry.price)} for "${approveTarget.entry.plan || 'Unknown plan'}" (tx: ${approveTarget.entry.tx_id || '—'}).`;
+  document.getElementById('approveProjects').value = planProjectsFor(approveTarget.entry.plan);
+  document.getElementById('approveModal').classList.add('show');
+}
+function closeApproveModal() {
+  document.getElementById('approveModal').classList.remove('show');
+  approveTarget = null;
+}
+async function confirmApprove() {
+  if (!approveTarget) return;
+  const projects = Number(document.getElementById('approveProjects').value) || 0;
+  const btn = document.getElementById('approveConfirmBtn');
+  btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner spin"></i> Approving…';
+  try {
+    await apiFetch(`/api/admin/payment-requests/${approveTarget.user._id}/${approveTarget.index}/approve`, {
+      method: 'PUT', body: JSON.stringify({ projects })
+    });
+    toast(`Approved — granted ${projects} project(s) to ${approveTarget.user.email}`);
+    closeApproveModal();
+    refreshAll();
+  } catch (err) {
+    toast('Approve failed: ' + err.message + ' (backend endpoint may be missing — see comment at top of the JS)', true);
+  } finally {
+    btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-check"></i> Approve & Assign';
+  }
+}
+async function rejectPayment(pendingIdx) {
+  const p = STATE.pending[pendingIdx];
+  if (!confirm(`Reject the payment request from ${p.user.email} (tx: ${p.entry.tx_id})? No project will be granted.`)) return;
+  try {
+    await apiFetch(`/api/admin/payment-requests/${p.user._id}/${p.index}/reject`, { method: 'PUT' });
+    toast('Request rejected.');
+    refreshAll();
+  } catch (err) {
+    toast('Reject failed: ' + err.message + ' (backend endpoint may be missing — see comment at top of the JS)', true);
+  }
+}
+
+/* ---------------- USERS ---------------- */
+function renderUsers() {
+  const users = STATE.users;
+  const paid = users.filter(u => (u.payment_history || []).some(p => Number(p.price) > 0)).length;
+  document.getElementById('uTotal').textContent = users.length;
+  document.getElementById('uPaid').textContent = paid;
+  document.getElementById('uFree').textContent = users.length - paid;
+
+  const q = (document.getElementById('userSearch')?.value || '').toLowerCase();
+  const filtered = users.filter(u =>
+    u.email.toLowerCase().includes(q) || fullName(u).toLowerCase().includes(q)
+  );
+
+  const body = document.getElementById('usersBody');
+  if (filtered.length === 0) {
+    body.innerHTML = `<tr><td colspan="7"><div class="empty-state"><i class="fa-solid fa-user-slash"></i>No users match "${q}".</div></td></tr>`;
+    return;
+  }
+
+  body.innerHTML = filtered.map((u) => {
+    const totalPaid = (u.payment_history || []).reduce((s, p) => s + (Number(p.price) || 0), 0);
+    const lastPlan = (u.payment_history || [])[0]?.plan || 'Free';
+    const rid = 'u_' + u._id;
+    const payRows = (u.payment_history || []).map(p => `
+      <tr>
+        <td>${p.plan || '—'}</td>
+        <td style="color:var(--gold);">${fmtMoney(p.price)}</td>
+        <td><span class="tx-id">${p.tx_id || '—'}</span></td>
+        <td>${fmtDate(p.date_of_requested)}</td>
+        <td>${p.request_handled
+          ? `<span class="badge badge-green">Granted</span>`
+          : `<span class="badge badge-gold">Pending</span>`}</td>
+      </tr>`).join('') || `<tr><td colspan="5" style="color:var(--muted);text-align:center;">No payments yet</td></tr>`;
+
+    return `
+      <tr class="accordion-row" onclick="toggleUserRow('${rid}')">
+        <td><i class="fa-solid fa-chevron-right chev"></i></td>
+        <td style="font-weight:500;color:#fff;">${u.email}</td>
+        <td>${fullName(u)}</td>
+        <td>${u.usage?.no_of_projects ?? 0} slot(s) · ${u.projects?.length || 0} used</td>
+        <td style="color:var(--gold);">${fmtMoney(totalPaid)}</td>
+        <td>${fmtDate(u.basic?.reg_date)}</td>
+        <td style="text-align:right;" onclick="event.stopPropagation();">
+          <button class="btn btn-outline btn-sm" onclick="promptAddProjects('${u._id}','${u.email.replace(/'/g,"\\'")}')"><i class="fa-solid fa-plus"></i> Slots</button>
+        </td>
+      </tr>
+      <tr class="detail-row" id="${rid}">
+        <td colspan="7">
+          <div class="detail-inner">
+            <div class="stat-mini-grid">
+              <div class="stat-mini"><label>Role</label><div>${u.basic?.role || '—'}</div></div>
+              <div class="stat-mini"><label>Institution</label><div>${u.basic?.institution || '—'}</div></div>
+              <div class="stat-mini"><label>Country</label><div>${u.basic?.country || '—'}</div></div>
+              <div class="stat-mini"><label>Latest Plan</label><div>${lastPlan}</div></div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Plan</th><th>Amount</th><th>Transaction ID</th><th>Requested</th><th>Status</th></tr></thead>
+                <tbody>${payRows}</tbody>
+              </table>
+            </div>
+          </div>
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+function toggleUserRow(id) {
+  const row = document.getElementById(id);
+  const toggle = row.previousElementSibling;
+  row.classList.toggle('show');
+  toggle.classList.toggle('open');
+}
+
+async function promptAddProjects(userId, email) {
+  const val = prompt(`How many project slots should be added for ${email}?`, '1');
+  if (val === null) return;
+  const add_projects = Number(val);
+  if (!Number.isFinite(add_projects) || add_projects === 0) { toast('Enter a non-zero number.', true); return; }
+  try {
+    const res = await apiFetch(`/api/admin/users/${userId}/projects`, {
+      method: 'PUT', body: JSON.stringify({ add_projects })
+    });
+    toast(`Updated ${email} — now has ${res.no_of_projects} project slot(s).`);
+    refreshAll();
+  } catch (err) {
+    toast('Failed: ' + err.message, true);
+  }
+}
+
+/* ---------------- SETTINGS ---------------- */
+function renderSettings() {
+  const s = STATE.settings; if (!s) return;
+  document.getElementById('setAnnouncement').value = s.announcement || '';
+  document.getElementById('setLoginText').value = s.login_text || '';
+  document.getElementById('setDeveloperInfo').value = s.developer_info || '';
+  document.getElementById('setFreeProject').value = s.free_project ?? 3;
+
+  const list = document.getElementById('plansList');
+  list.innerHTML = '';
+  (s.plans || []).forEach(p => addPlanRow(p));
+}
+
+function addPlanRow(plan) {
+  plan = plan || { plan_name: '', price: 0, projects: 1, description: '' };
+  const list = document.getElementById('plansList');
+  const row = document.createElement('div');
+  row.className = 'plan-row';
+  row.innerHTML = `
+    <input type="text" class="p-name" value="${plan.plan_name || ''}" placeholder="Starter Pack">
+    <input type="number" class="p-price" value="${plan.price ?? 0}" placeholder="500">
+    <input type="number" class="p-projects" value="${plan.projects ?? 1}" placeholder="3">
+    <input type="text" class="p-desc" value="${plan.description || ''}" placeholder="Get 3 projects for BDT 500">
+    <button class="btn btn-outline btn-icon" onclick="this.closest('.plan-row').remove()"><i class="fa-solid fa-trash"></i></button>
+  `;
+  list.appendChild(row);
+}
+
+async function saveSettings() {
+  const plans = Array.from(document.querySelectorAll('#plansList .plan-row')).map(row => ({
+    plan_name: row.querySelector('.p-name').value.trim(),
+    price: Number(row.querySelector('.p-price').value) || 0,
+    projects: Number(row.querySelector('.p-projects').value) || 0,
+    description: row.querySelector('.p-desc').value.trim()
+  })).filter(p => p.plan_name);
+
+  const payload = {
+    announcement: document.getElementById('setAnnouncement').value,
+    login_text: document.getElementById('setLoginText').value,
+    developer_info: document.getElementById('setDeveloperInfo').value,
+    free_project: Number(document.getElementById('setFreeProject').value) || 0,
+    plans
+  };
+
+  const banner = document.getElementById('settingsBanner');
+  try {
+    await apiFetch('/api/admin/settings', { method: 'PUT', body: JSON.stringify(payload) });
+    banner.innerHTML = `<div class="banner banner-success"><i class="fa-solid fa-check"></i> Settings saved.</div>`;
+    toast('Settings saved.');
+    STATE.settings = payload;
+    setTimeout(() => banner.innerHTML = '', 2500);
+  } catch (err) {
+    banner.innerHTML = `<div class="banner banner-error"><i class="fa-solid fa-triangle-exclamation"></i> ${err.message}</div>`;
+  }
+}
+
+/* Enter-to-submit on login */
+document.getElementById('loginPassword').addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
+</script>
+
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+<script>
+  // ── Real-time Socket.IO Connection ──────────────────────────────────────────
+  let realtimeSocket = null;
+
+  function initRealtimeSocket() {
+    if (typeof io === 'undefined') return;
+
+    realtimeSocket = io(API_BASE);
+
+    realtimeSocket.on('connect', () => {
+      console.log('✅ Socket connected:', realtimeSocket.id);
+      // Show a subtle indicator
+      const brand = document.querySelector('.brand');
+      if (brand) {
+        const dot = document.createElement('span');
+        dot.id = 'rtDot';
+        dot.title = 'Real-time connected';
+        dot.style.cssText = 'width:7px;height:7px;border-radius:50%;background:#3ddc84;display:inline-block;margin-left:auto;animation:rtPulse 2s ease infinite;';
+        brand.appendChild(dot);
+      }
+    });
+
+    realtimeSocket.on('disconnect', () => {
+      console.warn('⚠️ Socket disconnected');
+      const dot = document.getElementById('rtDot');
+      if (dot) { dot.style.background = '#ff3b30'; dot.style.animation = 'none'; }
+    });
+
+    // ── New payment request from user ──
+    realtimeSocket.on('paymentRequested', (data) => {
+      // 1. Show toast notification
+      toast(`💰 New payment: "${data.payment.plan}" — TX: ${data.payment.tx_id} from ${data.user.email}`);
+
+      // 2. Flash the badge on Payment Requests nav
+      const badge = document.getElementById('pendingBadge');
+      if (badge) {
+        const current = parseInt(badge.textContent) || 0;
+        badge.textContent = current + 1;
+        badge.style.display = 'inline-block';
+        badge.style.animation = 'none';
+        void badge.offsetWidth; // reflow
+        badge.style.animation = 'badgePop 0.4s ease';
+      }
+
+      // 3. Auto-refresh all data so dashboard & payments table update instantly
+      refreshAll();
+    });
+
+    // ── Payment approved by admin ──
+    realtimeSocket.on('paymentApproved', (data) => {
+      toast(`✅ Approved — ${data.projects_granted} project(s) granted to ${data.email}`);
+    });
+
+    // ── Payment rejected by admin ──
+    realtimeSocket.on('paymentRejected', (data) => {
+      toast(`❌ Rejected — payment from ${data.email} rejected`, true);
+    });
+
+    // ── New project created by user ──
+    realtimeSocket.on('projectCreated', (data) => {
+      toast(`📁 New project "${data.project.project_name}" by ${data.user.email}`);
+    });
+  }
+
+  // Add keyframe for badge pop animation
+  const style = document.createElement('style');
+  style.textContent = `
+    @keyframes rtPulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+    @keyframes badgePop { 0%{transform:scale(1);} 50%{transform:scale(1.5);} 100%{transform:scale(1);} }
+  `;
+  document.head.appendChild(style);
+
+  // Initialize socket after DOM is ready
+  document.addEventListener('DOMContentLoaded', () => {
+    initRealtimeSocket();
+  });
+</script>
+</body>
+</html>
