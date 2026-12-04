@@ -43,10 +43,21 @@ services:
     restart: unless-stopped
 
   frontend:
-    build: "./aki admin"
+    build: ./AKI_new_ui
     container_name: aki_frontend
     ports:
       - "5173:80"
+    depends_on:
+      - backend
+    networks:
+      - aki_network
+    restart: unless-stopped
+
+  admin:
+    build: "./aki admin"
+    container_name: aki_admin
+    ports:
+      - "8081:80"
     depends_on:
       - backend
     networks:

@@ -3,7 +3,505 @@
 > vite --host
 
 
-  VITE v5.4.21  ready in 160 ms
+  VITE v5.4.21  ready in 185 ms
 
   ➜  Local:   http://localhost:5173/
   ➜  Network: http://192.168.0.101:5173/
+10:35:49 PM [vite] hmr update /src/views/ProcessView.vue
+10:36:00 PM [vite] hmr update /src/views/ProcessView.vue
+10:36:16 PM [vite] hmr update /src/views/ProcessView.vue
+10:36:42 PM [vite] hmr update /src/views/ProcessView.vue?vue&type=style&index=0&scoped=4cc8396b&lang.css
+10:38:42 PM [vite] hmr update /src/views/ProcessView.vue
+10:38:42 PM [vite] hmr update /src/views/ProcessView.vue
+10:39:14 PM [vite] hmr update /src/views/ProcessView.vue
+11:00:00 PM [vite] page reload index.html
+11:00:28 PM [vite] page reload src/main.js
+11:00:28 PM [vite] Pre-transform error: Failed to resolve import "./assets/styles/foundation.css" from "src/main.js". Does the file exist?
+11:00:28 PM [vite] Internal server error: Failed to resolve import "./assets/styles/foundation.css" from "src/main.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/src/main.js:5:9
+  3  |  import router from './router'
+  4  |  import './assets/styles/custom.css'
+  5  |  import './assets/styles/foundation.css'
+     |          ^
+  6  |  import './assets/styles/responsive.css'
+  7  |  import { installThemeSync } from './ui/theme.js'
+      at TransformPluginContext._formatError (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49258:41)
+      at TransformPluginContext.error (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49253:16)
+      at normalizeUrl (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64307:23)
+      at async file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64439:39
+      at async Promise.all (index 4)
+      at async TransformPluginContext.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64366:7)
+      at async PluginContainer.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49099:18)
+      at async loadAndTransform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51978:27)
+      at async viteTransformMiddleware (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:62106:24)
+11:00:28 PM [vite] page reload src/main.js
+11:00:28 PM [vite] Internal server error: Failed to resolve import "./assets/styles/foundation.css" from "src/main.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/src/main.js:5:9
+  3  |  import router from './router'
+  4  |  import './assets/styles/custom.css'
+  5  |  import './assets/styles/foundation.css'
+     |          ^
+  6  |  import './assets/styles/responsive.css'
+  7  |  import { installThemeSync } from './ui/theme.js'
+      at TransformPluginContext._formatError (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49258:41)
+      at TransformPluginContext.error (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49253:16)
+      at normalizeUrl (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64307:23)
+      at async file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64439:39
+      at async Promise.all (index 4)
+      at async TransformPluginContext.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64366:7)
+      at async PluginContainer.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49099:18)
+      at async loadAndTransform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51978:27)
+      at async viteTransformMiddleware (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:62106:24)
+11:00:33 PM [vite] Pre-transform error: Failed to resolve import "./assets/styles/foundation.css" from "src/main.js". Does the file exist?
+11:00:33 PM [vite] Internal server error: Failed to resolve import "./assets/styles/foundation.css" from "src/main.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/src/main.js:5:9
+  3  |  import router from './router'
+  4  |  import './assets/styles/custom.css'
+  5  |  import './assets/styles/foundation.css'
+     |          ^
+  6  |  import './assets/styles/responsive.css'
+  7  |  import { installThemeSync } from './ui/theme.js'
+      at TransformPluginContext._formatError (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49258:41)
+      at TransformPluginContext.error (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49253:16)
+      at normalizeUrl (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64307:23)
+      at async file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64439:39
+      at async Promise.all (index 4)
+      at async TransformPluginContext.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64366:7)
+      at async PluginContainer.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49099:18)
+      at async loadAndTransform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51978:27)
+      at async viteTransformMiddleware (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:62106:24)
+11:00:33 PM [vite] Internal server error: Failed to resolve import "./assets/styles/foundation.css" from "src/main.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/src/main.js:5:9
+  3  |  import router from './router'
+  4  |  import './assets/styles/custom.css'
+  5  |  import './assets/styles/foundation.css'
+     |          ^
+  6  |  import './assets/styles/responsive.css'
+  7  |  import { installThemeSync } from './ui/theme.js'
+      at TransformPluginContext._formatError (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49258:41)
+      at TransformPluginContext.error (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49253:16)
+      at normalizeUrl (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64307:23)
+      at async file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64439:39
+      at async Promise.all (index 4)
+      at async TransformPluginContext.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64366:7)
+      at async PluginContainer.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49099:18)
+      at async loadAndTransform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51978:27)
+      at async viteTransformMiddleware (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:62106:24)
+11:00:34 PM [vite] page reload src/main.js
+11:00:34 PM [vite] page reload src/router/index.js
+11:00:34 PM [vite] Pre-transform error: Failed to resolve import "./assets/styles/foundation.css" from "src/main.js". Does the file exist?
+11:00:34 PM [vite] Internal server error: Failed to resolve import "./assets/styles/foundation.css" from "src/main.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/src/main.js:5:9
+  3  |  import router from './router'
+  4  |  import './assets/styles/custom.css'
+  5  |  import './assets/styles/foundation.css'
+     |          ^
+  6  |  import './assets/styles/responsive.css'
+  7  |  import { installThemeSync } from './ui/theme.js'
+      at TransformPluginContext._formatError (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49258:41)
+      at TransformPluginContext.error (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49253:16)
+      at normalizeUrl (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64307:23)
+      at async file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64439:39
+      at async Promise.all (index 4)
+      at async TransformPluginContext.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64366:7)
+      at async PluginContainer.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49099:18)
+      at async loadAndTransform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51978:27)
+      at async viteTransformMiddleware (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:62106:24)
+11:00:34 PM [vite] Internal server error: Failed to resolve import "./assets/styles/foundation.css" from "src/main.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/src/main.js:5:9
+  3  |  import router from './router'
+  4  |  import './assets/styles/custom.css'
+  5  |  import './assets/styles/foundation.css'
+     |          ^
+  6  |  import './assets/styles/responsive.css'
+  7  |  import { installThemeSync } from './ui/theme.js'
+      at TransformPluginContext._formatError (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49258:41)
+      at TransformPluginContext.error (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49253:16)
+      at normalizeUrl (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64307:23)
+      at async file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64439:39
+      at async Promise.all (index 4)
+      at async TransformPluginContext.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64366:7)
+      at async PluginContainer.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49099:18)
+      at async loadAndTransform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51978:27)
+      at async viteTransformMiddleware (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:62106:24)
+11:00:52 PM [vite] Pre-transform error: Failed to resolve import "./assets/styles/foundation.css" from "src/main.js". Does the file exist?
+11:00:52 PM [vite] Internal server error: Failed to resolve import "./assets/styles/foundation.css" from "src/main.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/src/main.js:5:9
+  3  |  import router from './router'
+  4  |  import './assets/styles/custom.css'
+  5  |  import './assets/styles/foundation.css'
+     |          ^
+  6  |  import './assets/styles/responsive.css'
+  7  |  import { installThemeSync } from './ui/theme.js'
+      at TransformPluginContext._formatError (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49258:41)
+      at TransformPluginContext.error (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49253:16)
+      at normalizeUrl (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64307:23)
+      at async file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64439:39
+      at async Promise.all (index 4)
+      at async TransformPluginContext.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64366:7)
+      at async PluginContainer.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49099:18)
+      at async loadAndTransform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51978:27)
+      at async viteTransformMiddleware (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:62106:24)
+11:00:52 PM [vite] Internal server error: Failed to resolve import "./assets/styles/foundation.css" from "src/main.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/src/main.js:5:9
+  3  |  import router from './router'
+  4  |  import './assets/styles/custom.css'
+  5  |  import './assets/styles/foundation.css'
+     |          ^
+  6  |  import './assets/styles/responsive.css'
+  7  |  import { installThemeSync } from './ui/theme.js'
+      at TransformPluginContext._formatError (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49258:41)
+      at TransformPluginContext.error (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49253:16)
+      at normalizeUrl (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64307:23)
+      at async file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64439:39
+      at async Promise.all (index 4)
+      at async TransformPluginContext.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64366:7)
+      at async PluginContainer.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49099:18)
+      at async loadAndTransform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51978:27)
+      at async viteTransformMiddleware (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:62106:24)
+11:00:53 PM [vite] Pre-transform error: Failed to resolve import "./assets/styles/foundation.css" from "src/main.js". Does the file exist?
+11:00:53 PM [vite] Internal server error: Failed to resolve import "./assets/styles/foundation.css" from "src/main.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/src/main.js:5:9
+  3  |  import router from './router'
+  4  |  import './assets/styles/custom.css'
+  5  |  import './assets/styles/foundation.css'
+     |          ^
+  6  |  import './assets/styles/responsive.css'
+  7  |  import { installThemeSync } from './ui/theme.js'
+      at TransformPluginContext._formatError (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49258:41)
+      at TransformPluginContext.error (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49253:16)
+      at normalizeUrl (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64307:23)
+      at async file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64439:39
+      at async Promise.all (index 4)
+      at async TransformPluginContext.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64366:7)
+      at async PluginContainer.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49099:18)
+      at async loadAndTransform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51978:27)
+      at async viteTransformMiddleware (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:62106:24)
+11:00:53 PM [vite] Internal server error: Failed to resolve import "./assets/styles/foundation.css" from "src/main.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/src/main.js:5:9
+  3  |  import router from './router'
+  4  |  import './assets/styles/custom.css'
+  5  |  import './assets/styles/foundation.css'
+     |          ^
+  6  |  import './assets/styles/responsive.css'
+  7  |  import { installThemeSync } from './ui/theme.js'
+      at TransformPluginContext._formatError (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49258:41)
+      at TransformPluginContext.error (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49253:16)
+      at normalizeUrl (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64307:23)
+      at async file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64439:39
+      at async Promise.all (index 4)
+      at async TransformPluginContext.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64366:7)
+      at async PluginContainer.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49099:18)
+      at async loadAndTransform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51978:27)
+      at async viteTransformMiddleware (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:62106:24)
+11:00:54 PM [vite] Pre-transform error: Failed to resolve import "./assets/styles/foundation.css" from "src/main.js". Does the file exist?
+11:00:54 PM [vite] Internal server error: Failed to resolve import "./assets/styles/foundation.css" from "src/main.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/src/main.js:5:9
+  3  |  import router from './router'
+  4  |  import './assets/styles/custom.css'
+  5  |  import './assets/styles/foundation.css'
+     |          ^
+  6  |  import './assets/styles/responsive.css'
+  7  |  import { installThemeSync } from './ui/theme.js'
+      at TransformPluginContext._formatError (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49258:41)
+      at TransformPluginContext.error (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49253:16)
+      at normalizeUrl (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64307:23)
+      at async file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64439:39
+      at async Promise.all (index 4)
+      at async TransformPluginContext.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64366:7)
+      at async PluginContainer.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49099:18)
+      at async loadAndTransform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51978:27)
+      at async viteTransformMiddleware (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:62106:24)
+11:00:55 PM [vite] Internal server error: Failed to resolve import "./assets/styles/foundation.css" from "src/main.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/src/main.js:5:9
+  3  |  import router from './router'
+  4  |  import './assets/styles/custom.css'
+  5  |  import './assets/styles/foundation.css'
+     |          ^
+  6  |  import './assets/styles/responsive.css'
+  7  |  import { installThemeSync } from './ui/theme.js'
+      at TransformPluginContext._formatError (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49258:41)
+      at TransformPluginContext.error (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49253:16)
+      at normalizeUrl (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64307:23)
+      at async file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64439:39
+      at async Promise.all (index 4)
+      at async TransformPluginContext.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64366:7)
+      at async PluginContainer.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49099:18)
+      at async loadAndTransform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51978:27)
+      at async viteTransformMiddleware (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:62106:24)
+11:00:56 PM [vite] hmr update /src/assets/styles/custom.css
+11:00:56 PM [vite] Pre-transform error: Failed to resolve import "./assets/styles/foundation.css" from "src/main.js". Does the file exist?
+11:00:56 PM [vite] Internal server error: Failed to resolve import "./assets/styles/foundation.css" from "src/main.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/src/main.js:5:9
+  3  |  import router from './router'
+  4  |  import './assets/styles/custom.css'
+  5  |  import './assets/styles/foundation.css'
+     |          ^
+  6  |  import './assets/styles/responsive.css'
+  7  |  import { installThemeSync } from './ui/theme.js'
+      at TransformPluginContext._formatError (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49258:41)
+      at TransformPluginContext.error (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49253:16)
+      at normalizeUrl (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64307:23)
+      at async file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64439:39
+      at async Promise.all (index 4)
+      at async TransformPluginContext.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64366:7)
+      at async PluginContainer.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49099:18)
+      at async loadAndTransform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51978:27)
+      at async viteTransformMiddleware (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:62106:24)
+11:00:56 PM [vite] Internal server error: Failed to resolve import "./assets/styles/foundation.css" from "src/main.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/src/main.js:5:9
+  3  |  import router from './router'
+  4  |  import './assets/styles/custom.css'
+  5  |  import './assets/styles/foundation.css'
+     |          ^
+  6  |  import './assets/styles/responsive.css'
+  7  |  import { installThemeSync } from './ui/theme.js'
+      at TransformPluginContext._formatError (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49258:41)
+      at TransformPluginContext.error (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49253:16)
+      at normalizeUrl (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64307:23)
+      at async file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64439:39
+      at async Promise.all (index 4)
+      at async TransformPluginContext.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64366:7)
+      at async PluginContainer.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49099:18)
+      at async loadAndTransform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51978:27)
+      at async viteTransformMiddleware (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:62106:24)
+11:01:08 PM [vite] Pre-transform error: Failed to resolve import "./assets/styles/foundation.css" from "src/main.js". Does the file exist?
+11:01:08 PM [vite] Internal server error: Failed to resolve import "./assets/styles/foundation.css" from "src/main.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/src/main.js:5:9
+  3  |  import router from './router'
+  4  |  import './assets/styles/custom.css'
+  5  |  import './assets/styles/foundation.css'
+     |          ^
+  6  |  import './assets/styles/responsive.css'
+  7  |  import { installThemeSync } from './ui/theme.js'
+      at TransformPluginContext._formatError (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49258:41)
+      at TransformPluginContext.error (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49253:16)
+      at normalizeUrl (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64307:23)
+      at async file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64439:39
+      at async Promise.all (index 4)
+      at async TransformPluginContext.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64366:7)
+      at async PluginContainer.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49099:18)
+      at async loadAndTransform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51978:27)
+      at async viteTransformMiddleware (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:62106:24)
+11:01:08 PM [vite] Internal server error: Failed to resolve import "./assets/styles/foundation.css" from "src/main.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/src/main.js:5:9
+  3  |  import router from './router'
+  4  |  import './assets/styles/custom.css'
+  5  |  import './assets/styles/foundation.css'
+     |          ^
+  6  |  import './assets/styles/responsive.css'
+  7  |  import { installThemeSync } from './ui/theme.js'
+      at TransformPluginContext._formatError (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49258:41)
+      at TransformPluginContext.error (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49253:16)
+      at normalizeUrl (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64307:23)
+      at async file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64439:39
+      at async Promise.all (index 4)
+      at async TransformPluginContext.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64366:7)
+      at async PluginContainer.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49099:18)
+      at async loadAndTransform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51978:27)
+      at async viteTransformMiddleware (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:62106:24)
+11:01:15 PM [vite] Pre-transform error: Failed to resolve import "./assets/styles/foundation.css" from "src/main.js". Does the file exist?
+11:01:15 PM [vite] Internal server error: Failed to resolve import "./assets/styles/foundation.css" from "src/main.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/src/main.js:5:9
+  3  |  import router from './router'
+  4  |  import './assets/styles/custom.css'
+  5  |  import './assets/styles/foundation.css'
+     |          ^
+  6  |  import './assets/styles/responsive.css'
+  7  |  import { installThemeSync } from './ui/theme.js'
+      at TransformPluginContext._formatError (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49258:41)
+      at TransformPluginContext.error (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49253:16)
+      at normalizeUrl (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64307:23)
+      at async file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64439:39
+      at async Promise.all (index 4)
+      at async TransformPluginContext.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64366:7)
+      at async PluginContainer.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49099:18)
+      at async loadAndTransform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51978:27)
+      at async viteTransformMiddleware (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:62106:24)
+11:01:21 PM [vite] Pre-transform error: Failed to resolve import "./assets/styles/foundation.css" from "src/main.js". Does the file exist?
+11:01:21 PM [vite] Internal server error: Failed to resolve import "./assets/styles/foundation.css" from "src/main.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/src/main.js:5:9
+  3  |  import router from './router'
+  4  |  import './assets/styles/custom.css'
+  5  |  import './assets/styles/foundation.css'
+     |          ^
+  6  |  import './assets/styles/responsive.css'
+  7  |  import { installThemeSync } from './ui/theme.js'
+      at TransformPluginContext._formatError (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49258:41)
+      at TransformPluginContext.error (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49253:16)
+      at normalizeUrl (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64307:23)
+      at async file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64439:39
+      at async Promise.all (index 4)
+      at async TransformPluginContext.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64366:7)
+      at async PluginContainer.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49099:18)
+      at async loadAndTransform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51978:27)
+      at async viteTransformMiddleware (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:62106:24)
+11:01:21 PM [vite] Internal server error: Failed to resolve import "./assets/styles/foundation.css" from "src/main.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/src/main.js:5:9
+  3  |  import router from './router'
+  4  |  import './assets/styles/custom.css'
+  5  |  import './assets/styles/foundation.css'
+     |          ^
+  6  |  import './assets/styles/responsive.css'
+  7  |  import { installThemeSync } from './ui/theme.js'
+      at TransformPluginContext._formatError (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49258:41)
+      at TransformPluginContext.error (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49253:16)
+      at normalizeUrl (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64307:23)
+      at async file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64439:39
+      at async Promise.all (index 4)
+      at async TransformPluginContext.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64366:7)
+      at async PluginContainer.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49099:18)
+      at async loadAndTransform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51978:27)
+      at async viteTransformMiddleware (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:62106:24)
+11:01:25 PM [vite] page reload src/assets/styles/foundation.css
+11:01:25 PM [vite] Pre-transform error: Failed to resolve import "./assets/styles/responsive.css" from "src/main.js". Does the file exist?
+11:01:25 PM [vite] Internal server error: Failed to resolve import "./assets/styles/responsive.css" from "src/main.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/src/main.js:6:9
+  4  |  import './assets/styles/custom.css'
+  5  |  import './assets/styles/foundation.css'
+  6  |  import './assets/styles/responsive.css'
+     |          ^
+  7  |  import { installThemeSync } from './ui/theme.js'
+  8  |  import { installAlertShim } from './ui/toast.js'
+      at TransformPluginContext._formatError (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49258:41)
+      at TransformPluginContext.error (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49253:16)
+      at normalizeUrl (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64307:23)
+      at async file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64439:39
+      at async Promise.all (index 5)
+      at async TransformPluginContext.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64366:7)
+      at async PluginContainer.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49099:18)
+      at async loadAndTransform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51978:27)
+      at async viteTransformMiddleware (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:62106:24)
+11:01:25 PM [vite] Internal server error: Failed to resolve import "./assets/styles/responsive.css" from "src/main.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/src/main.js:6:9
+  4  |  import './assets/styles/custom.css'
+  5  |  import './assets/styles/foundation.css'
+  6  |  import './assets/styles/responsive.css'
+     |          ^
+  7  |  import { installThemeSync } from './ui/theme.js'
+  8  |  import { installAlertShim } from './ui/toast.js'
+      at TransformPluginContext._formatError (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49258:41)
+      at TransformPluginContext.error (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49253:16)
+      at normalizeUrl (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64307:23)
+      at async file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64439:39
+      at async Promise.all (index 5)
+      at async TransformPluginContext.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:64366:7)
+      at async PluginContainer.transform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:49099:18)
+      at async loadAndTransform (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51978:27)
+      at async viteTransformMiddleware (file:///Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_new_ui/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:62106:24)
+11:02:24 PM [vite] page reload src/assets/styles/responsive.css
+11:02:32 PM [vite] hmr update /src/assets/styles/responsive.css
+11:02:32 PM [vite] hmr update /src/image_pipeline/views/ImageUploadView.vue?vue&type=style&index=0&scoped=a66e1106&lang.css
+11:02:32 PM [vite] hmr update /src/image_pipeline/views/ImageDatasetPreviewView.vue?vue&type=style&index=0&scoped=42e012b7&lang.css
+11:02:32 PM [vite] hmr update /src/image_pipeline/components/imagePipelineTheme.css
+11:02:32 PM [vite] hmr update /src/assets/styles/custom.css
+11:02:32 PM [vite] hmr update /src/components/SignUp.vue?vue&type=style&index=0&scoped=1b2416d9&lang.css
+11:02:32 PM [vite] hmr update /src/components/SignIn.vue?vue&type=style&index=0&scoped=9441a41d&lang.css
+11:02:32 PM [vite] hmr update /src/views/PredictView.vue?vue&type=style&index=0&scoped=dbce254a&lang.css
+11:02:32 PM [vite] hmr update /src/views/SubscriptionView.vue?vue&type=style&index=0&scoped=f23d1c6f&lang.css
+11:02:32 PM [vite] hmr update /src/views/UserProfileView.vue?vue&type=style&index=0&scoped=63df9b1a&lang.css
+11:02:32 PM [vite] hmr update /src/views/ProcessView.vue?vue&type=style&index=0&scoped=4cc8396b&lang.css
+11:02:32 PM [vite] hmr update /src/views/DataProcessingView.vue?vue&type=style&index=0&scoped=ff82a57b&lang.css
+11:02:32 PM [vite] hmr update /src/views/TrainingView.vue?vue&type=style&index=0&scoped=247eba42&lang.css
+11:02:32 PM [vite] hmr update /src/views/UploadCSVFile.vue?vue&type=style&index=0&scoped=e1d9145b&lang.css
+11:02:32 PM [vite] hmr update /src/views/FilteringView.vue?vue&type=style&index=0&scoped=bcfbfc60&lang.css
+11:02:32 PM [vite] hmr update /src/views/CleaningView.vue?vue&type=style&index=0&scoped=d9076e03&lang.css
+11:02:41 PM [vite] hmr update /src/views/TrainingView.vue?vue&type=style&index=0&scoped=247eba42&lang.css, /src/views/TrainingView.vue
+11:02:52 PM [vite] hmr update /src/views/DataProcessingView.vue?vue&type=style&index=0&scoped=ff82a57b&lang.css
+11:03:15 PM [vite] hmr update /src/views/UserProfileView.vue?vue&type=style&index=0&scoped=63df9b1a&lang.css
+11:03:26 PM [vite] hmr update /src/views/UserProfileView.vue
+11:03:26 PM [vite] hmr update /src/views/PredictView.vue
+11:03:26 PM [vite] hmr update /src/views/TrainingView.vue
+11:03:26 PM [vite] hmr update /src/views/CleaningView.vue
+11:03:26 PM [vite] hmr update /src/views/ProcessView.vue
+11:03:26 PM [vite] hmr update /src/views/FilteringView.vue
+11:04:21 PM [vite] hmr update /src/components/SignIn.vue, /src/components/SignIn.vue?vue&type=style&index=0&scoped=9441a41d&lang.css
+11:04:21 PM [vite] hmr update /src/components/SignUp.vue, /src/components/SignUp.vue?vue&type=style&index=0&scoped=1b2416d9&lang.css
+11:05:30 PM [vite] hmr update /src/assets/styles/responsive.css
+11:07:00 PM [vite] hmr update /src/views/CleaningView.vue?vue&type=style&index=0&scoped=d9076e03&lang.css
+11:07:00 PM [vite] hmr update /src/views/FilteringView.vue?vue&type=style&index=0&scoped=bcfbfc60&lang.css
+11:07:00 PM [vite] hmr update /src/views/PredictView.vue?vue&type=style&index=0&scoped=dbce254a&lang.css
+11:07:00 PM [vite] hmr update /src/views/ProcessView.vue?vue&type=style&index=0&scoped=4cc8396b&lang.css
+11:07:00 PM [vite] hmr update /src/views/TrainingView.vue?vue&type=style&index=0&scoped=247eba42&lang.css
+11:07:25 PM [vite] hmr update /src/views/TrainingView.vue?vue&type=style&index=0&scoped=247eba42&lang.css
+11:08:27 PM [vite] hmr update /src/assets/styles/responsive.css
+11:08:27 PM [vite] hmr update /src/components/SignIn.vue
+11:08:27 PM [vite] hmr update /src/components/SignUp.vue
+11:09:20 PM [vite] hmr update /src/assets/styles/responsive.css
+11:09:41 PM [vite] hmr update /src/components/SignIn.vue?vue&type=style&index=0&scoped=9441a41d&lang.css
+11:09:41 PM [vite] hmr update /src/components/SignUp.vue?vue&type=style&index=0&scoped=1b2416d9&lang.css
+11:09:59 PM [vite] hmr update /src/components/SignUp.vue?vue&type=style&index=0&scoped=1b2416d9&lang.css
+11:09:59 PM [vite] hmr update /src/components/SignIn.vue?vue&type=style&index=0&scoped=9441a41d&lang.css
+11:10:25 PM [vite] hmr update /src/assets/styles/responsive.css
+11:16:41 PM [vite] page reload index.html
+11:16:41 PM [vite] page reload src/ui/theme.js
+11:17:39 PM [vite] hmr update /src/components/Navigation.vue
+11:17:39 PM [vite] hmr update /src/components/HeroSection.vue
+11:17:39 PM [vite] hmr update /src/components/ModulesSection.vue
+11:17:46 PM [vite] hmr update /src/components/StatsFooter.vue
+11:18:01 PM [vite] hmr update /src/components/AkiChatBot.vue
+11:19:06 PM [vite] hmr update /src/assets/styles/custom.css
+11:20:06 PM [vite] hmr update /src/assets/styles/custom.css
+11:20:24 PM [vite] hmr update /src/assets/styles/foundation.css
+11:20:51 PM [vite] hmr update /src/assets/styles/custom.css
+11:21:46 PM [vite] hmr update /src/components/AutoPreprocessModal.vue?vue&type=style&index=0&scoped=10ad41f1&lang.css
+11:21:46 PM [vite] hmr update /src/views/PredictView.vue?vue&type=style&index=0&scoped=dbce254a&lang.css
+11:21:46 PM [vite] hmr update /src/views/ProcessView.vue?vue&type=style&index=0&scoped=4cc8396b&lang.css
+11:21:46 PM [vite] hmr update /src/views/DataProcessingView.vue?vue&type=style&index=0&scoped=ff82a57b&lang.css
+11:21:46 PM [vite] hmr update /src/views/UserProfileView.vue?vue&type=style&index=0&scoped=63df9b1a&lang.css
+11:21:46 PM [vite] hmr update /src/views/SubscriptionView.vue?vue&type=style&index=0&scoped=f23d1c6f&lang.css
+11:21:46 PM [vite] hmr update /src/views/UploadCSVFile.vue?vue&type=style&index=0&scoped=e1d9145b&lang.css
+11:21:46 PM [vite] hmr update /src/image_pipeline/components/ImagePaginationBar.vue?vue&type=style&index=0&scoped=f3877ce6&lang.css
+11:21:46 PM [vite] hmr update /src/image_pipeline/views/ImageUploadView.vue?vue&type=style&index=0&scoped=a66e1106&lang.css
+11:21:46 PM [vite] hmr update /src/views/TrainingView.vue?vue&type=style&index=0&scoped=247eba42&lang.css
+11:21:46 PM [vite] hmr update /src/views/FilteringView.vue?vue&type=style&index=0&scoped=bcfbfc60&lang.css
+11:21:46 PM [vite] hmr update /src/image_pipeline/views/ImageDatasetPreviewView.vue?vue&type=style&index=0&scoped=42e012b7&lang.css
+11:21:46 PM [vite] hmr update /src/image_pipeline/views/ImagePredictXAIView.vue?vue&type=style&index=0&scoped=78e5c7ae&lang.css
+11:21:46 PM [vite] hmr update /src/views/CleaningView.vue?vue&type=style&index=0&scoped=d9076e03&lang.css
+11:21:46 PM [vite] hmr update /src/image_pipeline/views/ImageTrainingView.vue?vue&type=style&index=0&scoped=b6fa09b2&lang.css
+11:21:55 PM [vite] hmr update /src/views/SubscriptionView.vue?vue&type=style&index=0&scoped=f23d1c6f&lang.css
+11:23:35 PM [vite] hmr update /src/components/SignIn.vue?vue&type=style&index=0&scoped=9441a41d&lang.css
+11:23:35 PM [vite] hmr update /src/components/SignUp.vue?vue&type=style&index=0&scoped=1b2416d9&lang.css
+11:23:39 PM [vite] page reload src/main.js
+11:25:02 PM [vite] hmr update /src/views/TrainingView.vue, /src/views/TrainingView.vue?vue&type=style&index=0&scoped=247eba42&lang.css
+11:25:02 PM [vite] hmr update /src/views/ProcessView.vue?vue&type=style&index=0&scoped=4cc8396b&lang.css
+11:25:02 PM [vite] hmr update /src/views/UploadCSVFile.vue?vue&type=style&index=0&scoped=e1d9145b&lang.css
+11:25:12 PM [vite] hmr update /src/components/AutoPreprocessModal.vue?vue&type=style&index=0&scoped=10ad41f1&lang.css
+11:25:12 PM [vite] hmr update /src/views/PredictView.vue?vue&type=style&index=0&scoped=dbce254a&lang.css
+11:25:12 PM [vite] hmr update /src/views/FilteringView.vue?vue&type=style&index=0&scoped=bcfbfc60&lang.css
+11:25:12 PM [vite] hmr update /src/views/TrainingView.vue?vue&type=style&index=0&scoped=247eba42&lang.css
+11:25:12 PM [vite] hmr update /src/views/ProcessView.vue?vue&type=style&index=0&scoped=4cc8396b&lang.css
+11:25:12 PM [vite] hmr update /src/views/CleaningView.vue?vue&type=style&index=0&scoped=d9076e03&lang.css
+11:30:39 PM [vite] hmr update /src/assets/styles/responsive.css
+11:30:39 PM [vite] page reload src/main.js
+11:31:49 PM [vite] hmr update /src/assets/styles/pagination.css
+11:32:50 PM [vite] hmr update /src/assets/styles/pagination.css
+11:33:06 PM [vite] hmr update /src/components/HeroSection.vue
+11:33:07 PM [vite] hmr update /src/components/ModulesSection.vue
+11:33:19 PM [vite] hmr update /src/assets/styles/custom.css
+11:39:54 PM [vite] hmr update /src/components/HeroSection.vue
+11:40:57 PM [vite] hmr update /src/components/HeroLava.vue?vue&type=style&index=0&scoped=ef3e5411&lang.css
+11:49:04 PM [vite] hmr update /src/components/HeroLava.vue, /src/components/HeroLava.vue?vue&type=style&index=0&scoped=ef3e5411&lang.css
+11:49:12 PM [vite] hmr update /src/components/HeroSection.vue
+11:50:10 PM [vite] hmr update /src/components/HeroLava.vue

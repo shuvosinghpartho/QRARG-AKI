@@ -1,0 +1,11 @@
+id,name,age,salary,city,date,joined
+1,Alice,25.0,50000.0,NY,2023-01-01,yes
+2,Bob,30.0,60000.0,LA,2023-02-01,no
+3,Charlie,35.0,70000.0,Chicago,2023-03-01,yes
+4,David,40.0,80000.0,Houston,2023-04-01,no
+5,Eva,,90000.0,Miami,2023-05-01,yes
+6,Frank,28.0,55000.0,NY,2023-06-01,yes
+7,Grace,,65000.0,LA,2023-07-01,no
+8,Helen,32.0,75000.0,Chicago,2023-08-01,yes
+9,Ian,45.0,85000.0,Houston,2023-09-01,no
+10,Jack,50.0,95000.0,Miami,2023-10-01,yes

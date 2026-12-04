@@ -7,39 +7,228 @@
  * Running on http://127.0.0.1:8000
  * Running on http://192.168.0.101:8000
 [33mPress CTRL+C to quit[0m
-127.0.0.1 - - [25/Sep/2026 22:50:36] "POST /process HTTP/1.1" 200 -
-/Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_Python_Worker/venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
-  ret = a @ b
-/Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_Python_Worker/venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
-  ret = a @ b
-/Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_Python_Worker/venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
-  ret = a @ b
-/Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_Python_Worker/venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
-  ret = a @ b
-/Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_Python_Worker/venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
-  ret = a @ b
-/Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_Python_Worker/venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
-  ret = a @ b
-/Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_Python_Worker/venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
-  ret = a @ b
-/Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_Python_Worker/venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
-  ret = a @ b
-/Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_Python_Worker/venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
-  ret = a @ b
-/Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_Python_Worker/venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
-  ret = a @ b
-/Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_Python_Worker/venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
-  ret = a @ b
-/Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_Python_Worker/venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
-  ret = a @ b
-127.0.0.1 - - [25/Sep/2026 22:50:43] "POST /process HTTP/1.1" 200 -
-127.0.0.1 - - [25/Sep/2026 22:50:50] "POST /process HTTP/1.1" 200 -
-127.0.0.1 - - [25/Sep/2026 22:50:58] "POST /process HTTP/1.1" 200 -
-/Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_Python_Worker/venv/lib/python3.9/site-packages/sklearn/linear_model/_base.py:279: RuntimeWarning: divide by zero encountered in matmul
-  return X @ coef_ + self.intercept_
-/Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_Python_Worker/venv/lib/python3.9/site-packages/sklearn/linear_model/_base.py:279: RuntimeWarning: overflow encountered in matmul
-  return X @ coef_ + self.intercept_
-/Users/shuvosinghpartho/Downloads/AKI_ADVANCE/AKI_Python_Worker/venv/lib/python3.9/site-packages/sklearn/linear_model/_base.py:279: RuntimeWarning: invalid value encountered in matmul
-  return X @ coef_ + self.intercept_
-127.0.0.1 - - [25/Sep/2026 22:51:56] "POST /process HTTP/1.1" 200 -
-127.0.0.1 - - [25/Sep/2026 22:56:26] "POST /process HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:28:15] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:28:15] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:28:45] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:28:45] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:29:15] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:29:15] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:29:45] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:29:45] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:30:15] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:30:15] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:30:45] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:30:45] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:31:15] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:31:15] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:31:45] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:31:45] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:32:15] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:32:15] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:32:45] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:32:45] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:33:15] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:33:15] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:33:45] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:33:45] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:34:15] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:34:15] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:34:45] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:34:45] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:35:15] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:35:15] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:35:45] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:35:45] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:36:15] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:36:15] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:36:45] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:36:45] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:37:15] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:37:15] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:37:45] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:37:45] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:38:15] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:38:15] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:38:45] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:38:45] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:39:15] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:39:15] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:39:45] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:39:45] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:40:15] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:40:15] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:40:45] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:40:45] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:41:15] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:41:15] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:41:45] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:41:45] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:42:15] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:42:15] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:42:45] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:42:45] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:43:15] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:43:15] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:43:45] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:43:45] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:44:15] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:44:15] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:44:45] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:44:45] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:45:15] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:45:15] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:47:19] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:47:19] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:47:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:47:49] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:48:19] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:48:19] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:48:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:48:49] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:49:19] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:49:19] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:49:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:49:49] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:50:19] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:50:19] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:50:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:50:49] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:51:19] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:51:19] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:51:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:51:49] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:52:19] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:52:19] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:52:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:52:49] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:53:19] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:53:19] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:53:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:53:49] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:54:19] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:54:19] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:54:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:54:49] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:55:19] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:55:19] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:55:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:55:49] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:56:19] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:56:19] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:56:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:56:49] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:57:19] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:57:19] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:57:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:57:49] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:58:19] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:58:19] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:58:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:58:49] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:59:19] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:59:19] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 22:59:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:59:49] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:00:19] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:00:19] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:00:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:00:49] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:01:19] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:01:19] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:01:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:01:49] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:02:19] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:02:19] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:02:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:02:49] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:03:19] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:03:19] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:03:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:03:49] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:04:19] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:04:19] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:04:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:04:49] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:05:19] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:05:19] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:05:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:05:49] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:06:19] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:06:19] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:06:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:06:49] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:07:19] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:07:19] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:07:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:07:49] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:08:19] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:08:19] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:08:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:08:49] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:09:19] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:09:19] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:09:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:09:49] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:10:19] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:10:19] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:10:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:10:49] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:11:19] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:11:19] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:11:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:11:49] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:12:19] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:12:19] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:12:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:12:49] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:13:19] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:13:19] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:13:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:13:49] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:14:19] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:14:19] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:14:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:14:49] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:15:19] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:15:19] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:15:38] "POST /process HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:15:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:15:49] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:16:19] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:16:19] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:16:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:16:49] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:17:19] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:17:19] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:17:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:17:49] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:18:19] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:18:19] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:18:48] "POST /process HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:18:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:18:49] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:19:19] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:19:19] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:19:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:19:49] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:20:19] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:20:19] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:20:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:20:49] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:21:19] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:21:19] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:21:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:21:49] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:22:19] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:22:19] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:22:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:22:49] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:23:19] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:23:19] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:23:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:23:49] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:24:20] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:24:20] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:24:50] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 23:24:50] "[33mGET /v1/models HTTP/1.1[0m" 404 -
+127.0.0.1 - - [04/Dec/2026 23:30:24] "POST /process HTTP/1.1" 200 -

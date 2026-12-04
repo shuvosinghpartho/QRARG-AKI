@@ -1,7 +1,6 @@
 <template>
   <section class="hero-section relative pt-40 pb-20 lg:pt-52 lg:pb-32 px-4 overflow-hidden">
     <HeroLava :light="isLight" />
-    <div class="hero-survey" aria-hidden="true"></div>
     <div class="max-w-7xl mx-auto text-center relative z-10">
 
       <div

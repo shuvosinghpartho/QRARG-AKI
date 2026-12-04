@@ -532,6 +532,7 @@ docker compose up -d --build
 The application is then available at:
 
 * Frontend: http://localhost:5173
+* Admin panel: http://localhost:8081
 * Backend API: http://localhost:5001
 
 View service logs when running in detached mode:
@@ -559,6 +560,7 @@ docker compose down -v
 | Service       |    Port |
 | ------------- | ------: |
 | Frontend      |  `5173` |
+| Admin panel   |  `8081` |
 | Backend API   |  `5001` |
 | Python Worker |  `8000` |
 | MongoDB       | `27017` |
