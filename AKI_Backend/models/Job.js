@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const JobSchema = new mongoose.Schema({
     type: {
         type: String,
-        enum: ['clean', 'filter', 'preprocess', 'train', 'predict'],
+        enum: ['clean', 'filter', 'preprocess', 'train', 'predict', 'auto_preprocess'],
         required: true
     },
     status: {

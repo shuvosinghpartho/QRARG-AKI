@@ -1,0 +1,268 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   AKI — table pagination (one design for every data table)
+   Used by Data Preview, Cleaning, Filtering, Preprocessing and the image
+   pipeline (ImagePaginationBar). The markup is the same everywhere:
+     .table-pagination > .pagination-info | .pagination-center | .pagination-controls
+   Layout follows the width of the *panel* (container queries), so a narrow
+   half-width panel on desktop and a phone get the same tidy arrangement:
+     wide    [Showing 1 to 25 of 240 rows]        [Rows per page 25▾]  [‹ 1 2 3 … 10 ›]
+     narrow  [Showing 1 to 25 of 240 rows]                 [Rows 25▾]
+             [‹            1  2  3  …  10            ›]
+   Anchored on #app to replace the pages' scoped pagination styles.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+#app .table-pagination {
+  --pg-bg: rgba(255, 255, 255, 0.015);
+  --pg-rule: rgba(255, 255, 255, 0.08);
+  --pg-text: #8b93a1;
+  --pg-strong: #eef0f3;
+  --pg-btn-bg: transparent;
+  --pg-btn-border: rgba(255, 255, 255, 0.1);
+  --pg-btn-text: #c7cdd6;
+  --pg-btn-hover-bg: rgba(255, 255, 255, 0.06);
+  --pg-btn-hover-border: rgba(255, 255, 255, 0.22);
+  --pg-active-bg: #f2f3f5;
+  --pg-active-text: #0b0c0f;
+  --pg-field-bg: rgba(255, 255, 255, 0.04);
+  --pg-focus: var(--aki-focus, #00d9ff);
+  --pg-size: 32px;
+
+  container-type: inline-size;
+  container-name: pager;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px 16px;
+  padding: 10px 14px;
+  min-height: 52px;
+  background: var(--pg-bg);
+  border-top: 1px solid var(--pg-rule);
+  border-radius: 0 0 12px 12px;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-variant-numeric: tabular-nums lining-nums;
+  flex-shrink: 0;
+}
+
+/* One sans face with lining figures, even on pages that force a serif */
+#app .table-pagination,
+#app .table-pagination :is(span, strong, label, select, option, button) {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+}
+html[data-theme='light'] #app .table-pagination,
+html[data-theme='light'] #app .table-pagination :is(span, strong, label, select, option, button) {
+  font-family: var(--fr-body, 'Inter'), 'Inter', -apple-system, sans-serif !important;
+}
+#app .table-pagination .filter-count-note { margin-left: 4px; color: var(--pg-text); }
+
+/* ── Range text: plain sentence, figures in bold (no boxed numbers) ──── */
+#app .table-pagination .pagination-info {
+  order: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: block;
+  margin: 0;
+  color: var(--pg-text);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#app .table-pagination .pagination-info span { display: inline; }
+#app .table-pagination .pagination-info strong {
+  color: var(--pg-strong);
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
+  border-radius: 0;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 600;
+}
+
+/* ── Rows per page ───────────────────────────────────────────────────── */
+#app .table-pagination .pagination-center {
+  order: 2;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+#app .table-pagination .page-size-label {
+  color: var(--pg-text);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  font-family: inherit;
+}
+#app .table-pagination .page-size-select-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+#app .table-pagination .page-size-select {
+  appearance: none;
+  -webkit-appearance: none;
+  height: var(--pg-size);
+  min-width: 64px;
+  padding: 0 28px 0 10px;
+  border: 1px solid var(--pg-btn-border);
+  border-radius: 8px;
+  background: var(--pg-field-bg);
+  color: var(--pg-strong);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+#app .table-pagination .page-size-select:hover { border-color: var(--pg-btn-hover-border); background: var(--pg-btn-hover-bg); }
+#app .table-pagination .page-size-select:focus { outline: none; border-color: var(--pg-focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pg-focus) 18%, transparent); }
+#app .table-pagination .select-chevron {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  font-size: 0.75rem;
+  color: var(--pg-text);
+}
+
+/* ── Pager ───────────────────────────────────────────────────────────── */
+#app .table-pagination .pagination-controls {
+  order: 3;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  margin: 0 0 0 auto;
+  width: auto;
+}
+#app .table-pagination .page-numbers {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+#app .table-pagination .page-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--pg-size);
+  height: var(--pg-size);
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--pg-btn-bg);
+  color: var(--pg-btn-text);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+  box-shadow: none;
+  transform: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+#app .table-pagination .page-nav-btn { border-color: var(--pg-btn-border); color: var(--pg-btn-text); }
+#app .table-pagination .page-btn:hover:not(:disabled):not(.active) {
+  background: var(--pg-btn-hover-bg);
+  border-color: var(--pg-btn-hover-border);
+  color: var(--pg-strong);
+  transform: none;
+  box-shadow: none;
+}
+#app .table-pagination .page-btn.active {
+  background: var(--pg-active-bg);
+  border-color: var(--pg-active-bg);
+  color: var(--pg-active-text);
+  font-weight: 600;
+  box-shadow: none;
+  cursor: default;
+}
+#app .table-pagination .page-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  pointer-events: none;
+  background: transparent;
+}
+#app .table-pagination .page-btn svg { width: 14px; height: 14px; }
+#app .table-pagination .page-ellipsis {
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 20px;
+  height: var(--pg-size);
+  padding-bottom: 11px;
+  color: var(--pg-text);
+  font-size: 0.5rem;
+  letter-spacing: 2px;
+  user-select: none;
+}
+
+/* ── Narrow panels / phones ──────────────────────────────────────────── */
+@container pager (max-width: 760px) {
+  .pagination-controls {
+    flex: 1 0 100% !important;
+    justify-content: space-between !important;
+    margin: 0 !important;
+    padding-top: 10px;
+    border-top: 1px solid var(--pg-rule);
+  }
+  .page-numbers { flex: 1; justify-content: center; }
+}
+@container pager (max-width: 420px) {
+  /* "Rows per page:" → "Rows" */
+  .page-size-label { font-size: 0 !important; }
+  .page-size-label::before { content: 'Rows'; font-size: 0.8125rem; }
+  .pagination-info { font-size: 0.75rem !important; }
+  .pagination-center { gap: 6px !important; }
+  .page-size-select { min-width: 58px !important; padding-left: 8px !important; }
+}
+@container pager (max-width: 420px) {
+  .pagination-info { flex-basis: 0 !important; }
+}
+@container pager (max-width: 330px) {
+  .page-numbers { gap: 2px !important; }
+  .page-btn { padding: 0 5px !important; }
+}
+
+/* Bigger touch targets on touch screens */
+@media (pointer: coarse) {
+  #app .table-pagination { --pg-size: 36px; }
+}
+
+/* ── Light theme (Furrow paper + ink) ────────────────────────────────── */
+html[data-theme='light'] #app .table-pagination {
+  --pg-bg: var(--fr-paper-2, #fffdfa);
+  --pg-rule: var(--fr-rule, #dbd7ce);
+  --pg-text: var(--fr-muted, #58514c);
+  --pg-strong: var(--fr-ink, #14110f);
+  --pg-btn-border: var(--fr-rule, #dbd7ce);
+  --pg-btn-text: var(--fr-ink-2, #2c2825);
+  --pg-btn-hover-bg: var(--fr-paper, #f5f1ea);
+  --pg-btn-hover-border: var(--fr-grid-strong, #d3cdc1);
+  --pg-active-bg: var(--fr-ink, #14110f);
+  --pg-active-text: var(--fr-paper-2, #fffdfa);
+  --pg-field-bg: #ffffff;
+  --pg-focus: var(--fr-focus, #d84a00);
+  font-family: var(--fr-body, 'Inter', sans-serif);
+  background: var(--pg-bg);
+  border-top-color: var(--pg-rule);
+}
+html[data-theme='light'] #app .table-pagination .page-btn,
+html[data-theme='light'] #app .table-pagination .page-size-select { border-radius: 6px; }
+html[data-theme='light'] #app .table-pagination .page-nav-btn { background: #ffffff; box-shadow: inset 0 1px 0 var(--fr-sheet, #fefdfa), 0 1px 1px var(--fr-rule, #dbd7ce); }
+html[data-theme='light'] #app .table-pagination .page-size-select option { background: #ffffff; color: var(--fr-ink, #14110f); }

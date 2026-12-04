@@ -3,13 +3,13 @@ const mongoose = require('mongoose');
 const AdminSchema = new mongoose.Schema({
     username: { type: String, default: 'admin', unique: true },
     password: String,
-    announcement: { type: String, default: 'Welcome to AKI! Advanced Data Analysis & Model Training Platform.' },
+    announcement: { type: String, default: 'QRARG operates as a non-profit research organization. Your kind support helps us grow and provide quality AI & ML services.' },
     free_project: { type: Number, default: 3 },
     login_text: {
         type: String,
-        default: 'Welcome to the Artificial Kinetic Intelligence system, where advanced data analysis and intelligent decision-making meet.'
+        default: 'Advanced data analysis meets intelligent decision-making. Power your projects with the next generation of neural kinetic models.'
     },
-    developer_info: { type: String, default: 'Copyright aki.qrarg.com, all rights reserved.' },
+    developer_info: { type: String, default: '' },
     plans: {
         type: [{
             plan_name: String,

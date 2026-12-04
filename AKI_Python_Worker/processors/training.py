@@ -16,11 +16,11 @@ def init_cls_model(name, params):
                                        max_depth=params.get('max_depth', None) or None,
                                        min_samples_split=params.get('min_samples_split', 2),
                                        min_samples_leaf=params.get('min_samples_leaf', 1))
-    elif name == 'Support Vector':
+    elif name in ('Support Vector', 'SVC', 'SVM'):
         from sklearn.svm import SVC
         return SVC(C=params.get('C', 1.0), kernel=params.get('kernel', 'rbf'),
-                   gamma=params.get('gamma', 'scale'))
-    elif name == 'Logistic Regression':
+                   gamma=params.get('gamma', 'scale'), probability=True)
+    elif name in ('Logistic Regression', 'Linear Regression'):
         from sklearn.linear_model import LogisticRegression
         return LogisticRegression(C=params.get('C', 1.0), max_iter=params.get('max_iter', 200))
     elif name == 'Decision Tree':
@@ -45,50 +45,67 @@ def init_cls_model(name, params):
                              solver=params.get('solver', 'adam'),
                              alpha=params.get('alpha', 0.0001),
                              max_iter=params.get('max_iter', 300))
-    elif name == 'Naive Bayes':
+    elif name in ('Naive Bayes', 'GaussianNB'):
         from sklearn.naive_bayes import GaussianNB
         return GaussianNB()
+    elif name in ('Ridge', 'Ridge Classifier'):
+        from sklearn.linear_model import RidgeClassifier
+        return RidgeClassifier(alpha=params.get('alpha', 1.0))
     return None
 
 
 def init_reg_model(name, params):
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+
     if name == 'Random Forest':
         from sklearn.ensemble import RandomForestRegressor
-        return RandomForestRegressor(n_estimators=params.get('n_estimators', 100),
+        return RandomForestRegressor(n_estimators=int(params.get('n_estimators', 200)),
                                       max_depth=params.get('max_depth', None) or None,
-                                      min_samples_split=params.get('min_samples_split', 2),
-                                      min_samples_leaf=params.get('min_samples_leaf', 1))
-    elif name == 'Support Vector':
+                                      min_samples_split=int(params.get('min_samples_split', 2)),
+                                      min_samples_leaf=int(params.get('min_samples_leaf', 1)),
+                                      random_state=42)
+    elif name in ('Support Vector', 'SVR', 'SVM'):
         from sklearn.svm import SVR
-        return SVR(C=params.get('C', 1.0), kernel=params.get('kernel', 'rbf'))
-    elif name == 'Linear Regression':
+        c_val = float(params.get('C', 50.0))
+        return make_pipeline(StandardScaler(), SVR(C=c_val, kernel=params.get('kernel', 'rbf'), gamma='scale'))
+    elif name in ('Linear Regression', 'Logistic Regression'):
         from sklearn.linear_model import LinearRegression
-        return LinearRegression()
+        return make_pipeline(StandardScaler(), LinearRegression())
     elif name == 'Decision Tree':
         from sklearn.tree import DecisionTreeRegressor
         return DecisionTreeRegressor(criterion=params.get('criterion', 'squared_error'),
-                                      max_depth=params.get('max_depth', None) or None)
+                                      max_depth=params.get('max_depth', None) or None,
+                                      min_samples_split=int(params.get('min_samples_split', 5)),
+                                      random_state=42)
     elif name == 'Gradient Boosting':
         from sklearn.ensemble import GradientBoostingRegressor
-        return GradientBoostingRegressor(n_estimators=params.get('n_estimators', 100),
-                                          learning_rate=params.get('learning_rate', 0.1),
-                                          max_depth=params.get('max_depth', 3))
+        return GradientBoostingRegressor(n_estimators=int(params.get('n_estimators', 200)),
+                                          learning_rate=float(params.get('learning_rate', 0.05)),
+                                          max_depth=int(params.get('max_depth', 5)),
+                                          subsample=0.8,
+                                          random_state=42)
     elif name == 'KNN':
         from sklearn.neighbors import KNeighborsRegressor
-        return KNeighborsRegressor(n_neighbors=params.get('n_neighbors', 5))
-    elif name == 'Ridge':
-        from sklearn.linear_model import Ridge
-        return Ridge(alpha=params.get('alpha', 1.0))
+        return make_pipeline(StandardScaler(), KNeighborsRegressor(n_neighbors=int(params.get('n_neighbors', 5)), weights='distance'))
+    elif name in ('Ridge', 'Ridge Regression'):
+        from sklearn.linear_model import RidgeCV
+        return make_pipeline(StandardScaler(), RidgeCV(alphas=[0.1, 1.0, 10.0, 100.0]))
     elif name == 'Neural Network':
         from sklearn.neural_network import MLPRegressor
-        layers = params.get('hidden_layer_sizes', '100,100')
+        layers = params.get('hidden_layer_sizes', '128,128,64')
         if isinstance(layers, str):
             layers = tuple(int(x) for x in layers.split(',') if x.strip())
-        return MLPRegressor(hidden_layer_sizes=layers,
-                            activation=params.get('activation', 'relu'),
-                            solver=params.get('solver', 'adam'),
-                            alpha=params.get('alpha', 0.0001),
-                            max_iter=params.get('max_iter', 300))
+        return make_pipeline(
+            StandardScaler(),
+            MLPRegressor(hidden_layer_sizes=layers,
+                         activation=params.get('activation', 'relu'),
+                         solver=params.get('solver', 'adam'),
+                         alpha=float(params.get('alpha', 0.001)),
+                         max_iter=int(params.get('max_iter', 1000)),
+                         early_stopping=True,
+                         random_state=42)
+        )
     return None
 
 
@@ -107,7 +124,7 @@ def train_classification(df, target_column, selected_features, test_size, select
     from sklearn.preprocessing import LabelEncoder
     label_encoders = {}
     for col in selected_features:
-        if col in df_model.columns and df_model[col].dtype == 'object':
+        if col in df_model.columns and (df_model[col].dtype == 'object' or not pd.api.types.is_numeric_dtype(df_model[col])):
             le = LabelEncoder()
             df_model[col] = le.fit_transform(df_model[col].fillna('__missing__').astype(str))
             label_encoders[col] = le
@@ -131,8 +148,14 @@ def train_classification(df, target_column, selected_features, test_size, select
     if len(X) == 0:
         return None, f"Dataset is empty after preprocessing. Check your features and target column."
 
+    if y.nunique() < 2:
+        return None, f"Target column '{target_column}' must have at least 2 distinct classes. Found: {list(y.unique())}"
+
     test_size_float = float(test_size) / 100.0
-    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=test_size_float, random_state=42)
+    try:
+        X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=test_size_float, random_state=42, stratify=y)
+    except Exception:
+        X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=test_size_float, random_state=42)
 
     all_classes = sorted(y.unique())
 
@@ -150,17 +173,37 @@ def train_classification(df, target_column, selected_features, test_size, select
                                            labels=all_classes, output_dict=True, zero_division=0)
             cm = confusion_matrix(y_test, y_pred, labels=all_classes)
 
+            # Prevent MongoDB 16MB document limit overflow & browser crash
+            # when target column has many distinct classes (e.g. continuous float or > 30 classes)
+            if len(all_classes) <= 30:
+                cm_data = cm.tolist()
+                class_names_data = all_classes
+                report_data = report
+                cm_note = None
+            else:
+                cm_data = None
+                class_names_data = all_classes[:30]
+                report_data = {k: v for k, v in report.items() if k in ('accuracy', 'macro avg', 'weighted avg')}
+                for c in all_classes[:20]:
+                    if c in report:
+                        report_data[c] = report[c]
+                cm_note = f"Confusion matrix omitted ({len(all_classes)} classes exceeds 30 limit) to prevent document size overflow and browser freeze."
+
+            res_obj = {
+                'accuracy': round(acc * 100, 4),
+                'precision': round(report.get('weighted avg', {}).get('precision', 0) * 100, 4),
+                'recall': round(report.get('weighted avg', {}).get('recall', 0) * 100, 4),
+                'f1': round(report.get('weighted avg', {}).get('f1-score', 0) * 100, 4),
+                'report': report_data,
+                'confusion_matrix': cm_data,
+                'class_names': class_names_data
+            }
+            if cm_note:
+                res_obj['confusion_matrix_note'] = cm_note
+
             results[model_name] = {
                 'parameters': params,
-                'results': {
-                    'accuracy': round(acc * 100, 4),
-                    'precision': round(report.get('weighted avg', {}).get('precision', 0) * 100, 4),
-                    'recall': round(report.get('weighted avg', {}).get('recall', 0) * 100, 4),
-                    'f1': round(report.get('weighted avg', {}).get('f1-score', 0) * 100, 4),
-                    'report': report,
-                    'confusion_matrix': cm.tolist(),
-                    'class_names': all_classes
-                }
+                'results': res_obj
             }
         except Exception as e:
             results[model_name] = {'error': str(e)}
@@ -172,35 +215,33 @@ def train_regression(df, target_column, selected_features, test_size, selected_m
     """Train multiple regression models and return results."""
     results = {}
 
+    import warnings
+    warnings.filterwarnings('ignore', category=RuntimeWarning)
+
     # Only keep selected features + target
     cols_needed = [c for c in selected_features + [target_column] if c in df.columns]
     df_model = df[cols_needed].copy()
+    
+    # Convert target to numeric and drop any rows where target is invalid / NaN
+    df_model[target_column] = pd.to_numeric(df_model[target_column], errors='coerce')
     df_model = df_model.dropna(subset=[target_column])
-    
-    # Auto-encode non-numeric feature columns
-    from sklearn.preprocessing import LabelEncoder
-    for col in selected_features:
-        if col in df_model.columns and df_model[col].dtype == 'object':
-            le = LabelEncoder()
-            df_model[col] = le.fit_transform(df_model[col].fillna('__missing__').astype(str))
-    
-    try:
-        for col in selected_features:
-            if col in df_model.columns:
-                df_model[col] = pd.to_numeric(df_model[col], errors='coerce')
-        df_model[target_column] = pd.to_numeric(df_model[target_column], errors='coerce')
-        # Fill NaN with median instead of dropping
-        for col in selected_features + [target_column]:
-            if col in df_model.columns and df_model[col].isnull().any():
-                median_val = df_model[col].median()
-                if pd.isna(median_val):
-                    median_val = 0
-                df_model[col] = df_model[col].fillna(median_val)
-    except:
-        pass
 
-    X = df_model[selected_features]
-    y = df_model[target_column]
+    X_raw = df_model[selected_features].copy()
+    y = df_model[target_column].astype(float)
+
+    # One-Hot Encode non-numeric (categorical) features correctly for regression
+    cat_cols = [col for col in X_raw.columns if X_raw[col].dtype == 'object' or not pd.api.types.is_numeric_dtype(X_raw[col])]
+    if cat_cols:
+        X_raw = pd.get_dummies(X_raw, columns=cat_cols, drop_first=True)
+        
+    # Convert all to float and fill remaining NaNs with median (or 0)
+    for col in X_raw.columns:
+        X_raw[col] = pd.to_numeric(X_raw[col], errors='coerce')
+        if X_raw[col].isnull().any():
+            median_val = X_raw[col].median()
+            X_raw[col] = X_raw[col].fillna(0 if pd.isna(median_val) else median_val)
+    
+    X = X_raw.astype(float)
 
     print(f"[train_regression] X shape: {X.shape}, y shape: {y.shape}")
     if len(X) == 0:
@@ -219,6 +260,12 @@ def train_regression(df, target_column, selected_features, test_size, selected_m
             results[model_name] = {'error': f"Unknown model: {model_name}"}
             continue
         try:
+            # Wrap models sensitive to target scale so they can handle arbitrary target ranges flawlessly
+            if model_name in ('Support Vector', 'SVR', 'SVM', 'Neural Network', 'Ridge', 'Ridge Regression', 'Linear Regression', 'Logistic Regression', 'KNN'):
+                from sklearn.compose import TransformedTargetRegressor
+                from sklearn.preprocessing import StandardScaler
+                model = TransformedTargetRegressor(regressor=model, transformer=StandardScaler())
+                
             model.fit(X_train, y_train)
             y_pred = model.predict(X_test)
 
@@ -244,6 +291,32 @@ def train_regression(df, target_column, selected_features, test_size, selected_m
             except:
                 mape = None
 
+            # Compute exact test set statistics & scatter plot points evaluated during training
+            from sklearn.metrics import median_absolute_error, max_error
+            y_true_arr = np.asarray(y_test, dtype=float).ravel()
+            y_pred_arr = np.asarray(y_pred, dtype=float).ravel()
+            valid_mask = np.isfinite(y_true_arr) & np.isfinite(y_pred_arr)
+            y_true_eval = y_true_arr[valid_mask]
+            y_pred_eval = y_pred_arr[valid_mask]
+
+            mean_actual = float(np.mean(y_true_eval))
+            mean_predicted = float(np.mean(y_pred_eval))
+            median_ae = float(median_absolute_error(y_true_eval, y_pred_eval))
+            max_ae = float(max_error(y_true_eval, y_pred_eval))
+            mean_bias = float(mean_predicted - mean_actual)
+
+            n_samples = len(y_true_eval)
+            if n_samples > 1000:
+                indices = np.linspace(0, n_samples - 1, 1000, dtype=int)
+                actual_points = [round(float(y_true_eval[i]), 4) for i in indices]
+                pred_points = [round(float(y_pred_eval[i]), 4) for i in indices]
+            else:
+                actual_points = [round(float(a), 4) for a in y_true_eval]
+                pred_points = [round(float(p), 4) for p in y_pred_eval]
+
+            min_val = min(float(np.min(y_true_eval)), float(np.min(y_pred_eval)))
+            max_val = max(float(np.max(y_true_eval)), float(np.max(y_pred_eval)))
+
             results[model_name] = {
                 'parameters': params,
                 'results': {
@@ -252,6 +325,23 @@ def train_regression(df, target_column, selected_features, test_size, selected_m
                     'msle': round(msle, 6) if msle is not None else None,
                     'rmsle': round(rmsle, 6) if rmsle is not None else None,
                     'mape': round(mape, 4) if mape is not None else None
+                },
+                'test_metrics': {
+                    'mean_actual': round(mean_actual, 4),
+                    'mean_predicted': round(mean_predicted, 4),
+                    'mae': round(mae, 4),
+                    'median_absolute_error': round(median_ae, 4),
+                    'max_error': round(max_ae, 4),
+                    'mean_prediction_bias': round(mean_bias, 4),
+                    'r2': round(r2, 4),
+                    'rmse': round(rmse, 4),
+                    'sample_count': int(n_samples)
+                },
+                'scatter': {
+                    'actual': actual_points,
+                    'predicted': pred_points,
+                    'min_val': round(min_val, 4),
+                    'max_val': round(max_val, 4)
                 }
             }
         except Exception as e:
@@ -266,6 +356,18 @@ def save_model_for_deployment(df, target_column, selected_features, model_name, 
     os.makedirs(save_dir, exist_ok=True)
 
     try:
+        if not params or not isinstance(params, dict):
+            params = {}
+
+        if not target_column or target_column not in df.columns:
+            return None, f"Target column '{target_column}' not found in dataset."
+
+        valid_features = [c for c in (selected_features or []) if c in df.columns and c != target_column]
+        if not valid_features:
+            valid_features = [c for c in df.columns if c != target_column]
+
+        selected_features = valid_features
+
         df_model = df[selected_features + [target_column]].dropna(subset=[target_column])
         X = df_model[selected_features].copy()
         y = df_model[target_column]
@@ -273,12 +375,18 @@ def save_model_for_deployment(df, target_column, selected_features, model_name, 
         from sklearn.preprocessing import LabelEncoder
         label_encoders = {}
 
-        # Encode object columns for both Classification and Regression
-        for col in selected_features:
-            if col in X.columns and X[col].dtype == 'object':
-                le = LabelEncoder()
-                X[col] = le.fit_transform(X[col].fillna('__missing__').astype(str))
-                label_encoders[col] = le
+        # Encode non-numeric columns for Classification
+        if problem_type == 'Classification':
+            for col in selected_features:
+                if col in X.columns and (X[col].dtype == 'object' or not pd.api.types.is_numeric_dtype(X[col])):
+                    le = LabelEncoder()
+                    X[col] = le.fit_transform(X[col].fillna('__missing__').astype(str))
+                    label_encoders[col] = le
+        else:
+            cat_cols = [col for col in X.columns if X[col].dtype == 'object' or not pd.api.types.is_numeric_dtype(X[col])]
+            if cat_cols:
+                X = pd.get_dummies(X, columns=cat_cols, drop_first=True)
+                selected_features = list(X.columns)
 
         if problem_type == 'Classification':
             y = y.astype(str)
@@ -287,9 +395,11 @@ def save_model_for_deployment(df, target_column, selected_features, model_name, 
             for col in selected_features:
                 if col in X.columns and X[col].isnull().any():
                     if pd.api.types.is_numeric_dtype(X[col]):
-                        X[col] = X[col].fillna(X[col].median())
+                        median_val = X[col].median()
+                        X[col] = X[col].fillna(0 if pd.isna(median_val) else median_val)
                     else:
-                        X[col] = X[col].fillna(X[col].mode()[0] if not X[col].mode().empty else 0)
+                        mode_val = X[col].mode()
+                        X[col] = X[col].fillna(mode_val[0] if not mode_val.empty else 0)
                         
             model = init_cls_model(model_name, params)
         else:

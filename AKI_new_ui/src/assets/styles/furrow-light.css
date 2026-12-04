@@ -1,0 +1,56 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   AKI — Furrow accents for the app's light theme
+   The pages keep their own light themes (remapped to Furrow's paper and ink);
+   this sheet adds the one tangerine signal to each page's main action.
+   Furrow rule: tangerine is always a fill with ink on it, never white text
+   and never orange type. Dark theme is untouched (every rule needs a light
+   class). Anchored on #app so it outranks the pages' scoped rules.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Primary keys ─────────────────────────────────────────────────────── */
+#app .lucrative-dashboard.light-theme .btn-gradient.large,
+#app .lucrative-dashboard.light-theme .btn-gradient:not(.small),
+#app .data-processing-container.light-theme .btn-primary,
+#app :is(.cleaning-container, .filtering-container, .process-container, .training-container, .predict-container).light-theme .nav-next,
+#app :is(.cleaning-container, .filtering-container, .process-container, .training-container, .predict-container).light-theme .step.active,
+#app .predict-container.light-theme .predict-btn-top,
+#app #subscription-app.light-theme-active .primary-btn,
+#app .auth-light .auth-form-side .btn-primary {
+  background: var(--fr-accent) !important;
+  background-image: none !important;
+  color: var(--fr-ink) !important;
+  -webkit-text-fill-color: var(--fr-ink) !important;
+  border: 1px solid var(--fr-accent-edge) !important;
+  box-shadow: var(--fr-key-lit) !important;
+  text-shadow: none !important;
+}
+#app .lucrative-dashboard.light-theme .btn-gradient:not(.small):hover:not(:disabled),
+#app .data-processing-container.light-theme .btn-primary:hover:not(:disabled),
+#app :is(.cleaning-container, .filtering-container, .process-container, .training-container, .predict-container).light-theme .nav-next:hover:not(:disabled),
+#app .predict-container.light-theme .predict-btn-top:hover:not(:disabled),
+#app #subscription-app.light-theme-active .primary-btn:hover,
+#app .auth-light .auth-form-side .btn-primary:hover:not(:disabled) {
+  background: var(--fr-accent-hover) !important;
+  box-shadow: var(--fr-key-lit) !important;
+}
+#app .lucrative-dashboard.light-theme .btn-gradient:not(.small) :is(i, ion-icon, span),
+#app .data-processing-container.light-theme .btn-primary :is(i, ion-icon, span),
+#app :is(.cleaning-container, .filtering-container, .process-container, .training-container, .predict-container).light-theme :is(.nav-next, .step.active, .predict-btn-top) :is(i, ion-icon, span),
+#app #subscription-app.light-theme-active .primary-btn :is(i, span),
+#app .auth-light .auth-form-side .btn-primary :is(i, span) {
+  color: var(--fr-ink) !important;
+}
+
+/* ── Secondary keys on the Upload pages' ink header ───────────────────── */
+#app .lucrative-dashboard.light-theme .btn-gradient.small {
+  background: var(--fr-paper-2) !important;
+  background-image: none !important;
+  color: var(--fr-ink) !important;
+  border: 1px solid var(--fr-rule) !important;
+  box-shadow: inset 0 1px 0 var(--fr-sheet) !important;
+}
+#app .lucrative-dashboard.light-theme .btn-gradient.small :is(i, ion-icon, span) { color: var(--fr-ink) !important; }
+#app .lucrative-dashboard.light-theme .btn-gradient.small:hover { background: #ffffff !important; }
+
+/* ── Sign in / Sign up ────────────────────────────────────────────────── */
+#app .auth-light .auth-form-side .text-brand-red { color: var(--fr-ink) !important; text-decoration: underline; text-decoration-color: var(--fr-accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }

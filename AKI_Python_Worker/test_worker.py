@@ -105,9 +105,11 @@ class TestPythonWorkerExhaustive(unittest.TestCase):
         self.assertEqual(call_args[1]['$set']['result'], {'ok': True})
 
     @patch('main.users_col')
-    def test_db_get_deployed_model_path(self, mock_users_col):
+    @patch('os.path.exists')
+    def test_db_get_deployed_model_path(self, mock_exists, mock_users_col):
         user_id = "6521a00f89d3a123456789ab"
         project_id = "507f1f77bcf86cd799439011"
+        mock_exists.return_value = False
         
         # Scenario A: User not found
         mock_users_col.find_one.return_value = None
@@ -125,6 +127,7 @@ class TestPythonWorkerExhaustive(unittest.TestCase):
         self.assertIsNone(get_deployed_model_path(user_id, project_id))
 
         # Scenario D: Project exists and has deployed model
+        mock_exists.return_value = True
         mock_users_col.find_one.return_value = {
             '_id': ObjectId(user_id),
             'projects': [{'_id': ObjectId(project_id), 'deployed_model': {'model_path': '/path/to/model.pkl'}}]
@@ -581,6 +584,135 @@ class TestPythonWorkerExhaustive(unittest.TestCase):
 
         # Check that dispatch_job was started in thread or called
         mock_dispatch.assert_called_once_with(mock_job)
+
+    def test_calculate_test_metrics(self):
+        from processors.predict import calculate_test_metrics
+        # Create regression dataset
+        reg_df = pd.DataFrame({
+            'feat1': [10.0, 20.0, 30.0, 40.0, 50.0, 60.0, 70.0, 80.0, 90.0, 100.0],
+            'feat2': [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0],
+            'target': [15.0, 25.0, 35.0, 45.0, 55.0, 65.0, 75.0, 85.0, 95.0, 105.0]
+        })
+        result, err = calculate_test_metrics(
+            deployment_data=None,
+            df=reg_df,
+            target_column='target',
+            selected_features=['feat1', 'feat2'],
+            test_size=30,
+            model_name='Linear Regression'
+        )
+        self.assertIsNone(err)
+        self.assertIsNotNone(result)
+        self.assertIn('metrics', result)
+        self.assertIn('scatter', result)
+        metrics = result['metrics']
+        self.assertIn('mean_actual', metrics)
+        self.assertIn('mean_predicted', metrics)
+        self.assertIn('mae', metrics)
+        self.assertIn('median_absolute_error', metrics)
+        self.assertIn('max_error', metrics)
+        # Check actual vs predicted scatter data
+        scatter = result['scatter']
+        self.assertIn('actual', scatter)
+        self.assertIn('predicted', scatter)
+        self.assertEqual(len(scatter['actual']), len(scatter['predicted']))
+        self.assertGreater(len(scatter['actual']), 0)
+
+    def test_predict_test_metrics_route(self):
+        csv_path = os.path.join(self.temp_dir, "reg_test.csv")
+        reg_df = pd.DataFrame({
+            'x1': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+            'y_val': [2.1, 3.9, 6.2, 7.8, 10.1, 12.0, 14.2, 15.9, 18.1, 20.2]
+        })
+        reg_df.to_csv(csv_path, index=False)
+
+        res = self.app_client.post('/predict/test-metrics', json={
+            'dataset_path': csv_path,
+            'target_column': 'y_val',
+            'selected_features': ['x1'],
+            'model_name': 'Linear Regression',
+            'test_size': 30
+        })
+        self.assertEqual(res.status_code, 200)
+        data = res.get_json()
+        self.assertTrue(data['success'])
+        self.assertIn('result', data)
+        self.assertIn('metrics', data['result'])
+        self.assertIn('scatter', data['result'])
+        self.assertIn('mean_actual', data['result']['metrics'])
+        self.assertIn('mean_predicted', data['result']['metrics'])
+        self.assertIn('mae', data['result']['metrics'])
+        self.assertIn('median_absolute_error', data['result']['metrics'])
+        self.assertIn('max_error', data['result']['metrics'])
+
+    def test_auto_preprocess_pipeline(self):
+        from processors.auto_preprocess import process_auto_preprocess
+        raw_df = pd.DataFrame({
+            'patient_id': [101, 102, 103, 104, 105, 106, 107, 108, 108], # duplicate row 108
+            'constant_col': ['A', 'A', 'A', 'A', 'A', 'A', 'A', 'A', 'A'],
+            'age': [25.0, 30.0, np.nan, 40.0, 35.0, 50.0, 200.0, 45.0, 45.0], # 200 outlier, NaN
+            'gender': ['M', 'F', 'M', np.nan, 'F', 'M', 'F', 'M', 'M'], # NaN
+            'blood_pressure': [120.0, 130.0, 125.0, 140.0, 115.0, 150.0, 135.0, 128.0, 128.0],
+            'AKI_Stage': ['Stage 1', 'Stage 2', 'Stage 1', 'Stage 3', 'Stage 1', 'Stage 2', 'Stage 3', 'Stage 1', 'Stage 1']
+        })
+
+        payload = {
+            'target_column': 'AKI_Stage',
+            'problem_type': 'Classification'
+        }
+
+        df_out, err, summary = process_auto_preprocess(payload, raw_df)
+        self.assertIsNone(err)
+        self.assertIsNotNone(df_out)
+        self.assertIsNotNone(summary)
+
+        # 1. Duplicate row should be dropped (9 -> 8)
+        self.assertEqual(len(df_out), 8)
+
+        # 2. Constant column & patient_id column should be dropped
+        self.assertNotIn('constant_col', df_out.columns)
+        self.assertNotIn('patient_id', df_out.columns)
+
+        # 3. Target column should be preserved
+        self.assertIn('AKI_Stage', df_out.columns)
+
+        # 4. Gender should be encoded to numeric
+        self.assertTrue(pd.api.types.is_numeric_dtype(df_out['gender']))
+
+        # 5. Missing values in age and gender should be imputed (0 NaNs)
+        self.assertEqual(df_out.isnull().sum().sum(), 0)
+
+        # 6. Operations summary should contain detailed steps
+        self.assertIn('operations', summary)
+        self.assertGreater(len(summary['operations']), 3)
+
+    @patch('main.update_job')
+    @patch('main.save_dataset')
+    @patch('main.update_project_modified_path')
+    @patch('main.update_project_encoding_mappings')
+    @patch('main.read_dataset')
+    def test_auto_preprocess_job(self, mock_read, mock_enc, mock_mod, mock_save, mock_update):
+        from main import process_auto_preprocess_job
+        mock_df = pd.DataFrame({
+            'x1': [1.0, 2.0, 3.0, 4.0, 5.0],
+            'x2': ['cat', 'dog', 'cat', 'dog', 'cat'],
+            'target': [0, 1, 0, 1, 0]
+        })
+        mock_read.return_value = mock_df
+        mock_save.return_value = '/fake/path/auto_preprocessed_123.csv'
+
+        payload = {
+            'dataset_path': '/fake/path/raw.csv',
+            'user_id': str(ObjectId()),
+            'project_id': str(ObjectId()),
+            'target_column': 'target',
+            'problem_type': 'Classification'
+        }
+
+        process_auto_preprocess_job('6521a00f89d3a123456789ab', payload)
+        self.assertTrue(mock_update.called)
+        # Check that job completed with status 100
+        mock_update.assert_any_call('6521a00f89d3a123456789ab', 'completed', progress=100, result=unittest.mock.ANY)
 
 if __name__ == '__main__':
     unittest.main()

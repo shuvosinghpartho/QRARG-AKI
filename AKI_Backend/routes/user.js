@@ -77,12 +77,18 @@ router.post('/payment', auth, async (req, res) => {
         const user = await User.findById(req.userId);
         if (!user) return res.status(404).json({ message: 'User not found' });
 
+        if (!tx_id || !tx_id.trim()) {
+            return res.status(400).json({ message: 'Transaction ID is required' });
+        }
+
         const now = new Date();
         const entry = {
             request_handled: false,
-            plan,
-            price,
-            tx_id,
+            status: 'pending',
+            plan: plan || 'Donation',
+            price: Number(price) || 200,
+            projects: Number(projects) || 1,
+            tx_id: tx_id.trim(),
             date_of_requested: now,
             date_of_access: null
         };
@@ -95,12 +101,13 @@ router.post('/payment', auth, async (req, res) => {
         // Notify admin panel in real-time
         const io = req.app.get('io');
         if (io) {
+            const userName = [user.basic?.first_name, user.basic?.last_name].filter(Boolean).join(' ') || user.email;
             io.emit('paymentRequested', {
                 payment: savedEntry,
                 user: {
                     _id: user._id,
                     email: user.email,
-                    name: user.name
+                    name: userName
                 },
                 timestamp: new Date()
             });

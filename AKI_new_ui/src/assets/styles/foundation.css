@@ -1,0 +1,248 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   AKI — UX foundation (global, theme-aware)
+   Applies everywhere: document theme, focus visibility, motion preferences,
+   touch ergonomics, scrollbars and the toast notification system.
+   The active theme is mirrored onto <html data-theme="dark|light"> by
+   src/ui/theme.js.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --aki-brand: #ff3b30;
+  --aki-focus: #00d9ff;
+  --aki-safe-top: env(safe-area-inset-top, 0px);
+  --aki-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --aki-safe-left: env(safe-area-inset-left, 0px);
+  --aki-safe-right: env(safe-area-inset-right, 0px);
+  color-scheme: dark;
+
+  /* Furrow palette — the light theme's material (paper, ink, one tangerine
+     signal, grass green). oklch originals converted to sRGB hex. */
+  --fr-paper: #f5f1ea;
+  --fr-paper-2: #fffdfa;
+  --fr-paper-3: #e9e4d9;
+  --fr-sheet: #fefdfa;
+  --fr-ink: #14110f;
+  --fr-ink-2: #2c2825;
+  --fr-muted: #58514c;
+  --fr-rule: #dbd7ce;
+  --fr-grid: #e2ddd4;
+  --fr-grid-strong: #d3cdc1;
+  --fr-accent: #fc6b33;
+  --fr-accent-hover: #f25d22;
+  --fr-accent-edge: #c9572b;
+  --fr-accent-soft: #fed8c4;
+  --fr-focus: #d84a00;
+  --fr-green: #246e3a;
+  --fr-green-ink: #1d5a2f;
+  --fr-green-soft: #d3edd7;
+  --fr-contour: #a67c5c;
+  --fr-water: #628699;
+  --fr-error: #be2323;
+  --fr-display: 'Red Hat Display', 'Red Hat Text', ui-sans-serif, system-ui, sans-serif;
+  --fr-body: 'Red Hat Text', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fr-mono: 'Red Hat Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --fr-shadow-card: 0 1px 2px rgba(20, 17, 15, 0.08), 0 14px 28px -16px rgba(20, 17, 15, 0.28);
+  --fr-shadow-lift: 0 1px 1px rgba(20, 17, 15, 0.1), 0 2px 4px -1px rgba(20, 17, 15, 0.1), 0 24px 44px -20px rgba(20, 17, 15, 0.42);
+  --fr-key-lit: inset 0 1px 0 rgba(254, 253, 250, 0.32), inset 0 -1px 0 rgba(20, 17, 15, 0.1);
+}
+html[data-theme='light'] {
+  --aki-focus: var(--fr-focus);
+  color-scheme: light;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html[data-theme='light'] body { background-color: var(--fr-paper); }
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Media never overflows its container */
+img, video, canvas, svg { max-width: 100%; }
+img { height: auto; }
+
+/* Text selection in brand color */
+::selection { background: rgba(255, 59, 48, 0.28); }
+html[data-theme='light'] ::selection { background: rgba(252, 107, 51, 0.3); color: var(--fr-ink); }
+
+/* ── Keyboard focus: visible ring for keyboard users only ─────────────────── */
+:where(a, button, [role='button'], [tabindex]:not([tabindex='-1']), summary, select, input[type='checkbox'], input[type='radio'], input[type='range'], .tab, .step, .tool-header):focus-visible {
+  outline: 2px solid var(--aki-focus) !important;
+  outline-offset: 2px !important;
+  border-radius: 6px;
+}
+:where(input:not([type='checkbox']):not([type='radio']):not([type='range']), textarea):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--aki-focus) 70%, transparent);
+  outline-offset: 1px;
+}
+
+/* Clickable things look clickable; disabled things don't */
+:where(button, [role='button'], summary, label[for], select) { cursor: pointer; }
+:where(button:disabled, [aria-disabled='true']) { cursor: not-allowed; }
+button { touch-action: manipulation; }
+
+/* ── Native controls & scrollbars follow the theme ────────────────────────── */
+html[data-theme='dark'] select option { background-color: #141418; color: #f1f1f3; }
+html[data-theme='light'] select option { background-color: var(--fr-paper-2); color: var(--fr-ink); }
+
+* { scrollbar-width: thin; scrollbar-color: rgba(255, 59, 48, 0.45) transparent; }
+html[data-theme='light'] * { scrollbar-color: rgba(20, 17, 15, 0.28) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 59, 48, 0.45);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 59, 48, 0.7); background-clip: padding-box; }
+html[data-theme='light'] ::-webkit-scrollbar-thumb { background: rgba(20, 17, 15, 0.26); background-clip: padding-box; }
+html[data-theme='light'] ::-webkit-scrollbar-thumb:hover { background: rgba(20, 17, 15, 0.45); background-clip: padding-box; }
+::-webkit-scrollbar-corner { background: transparent; }
+
+/* ── Touch devices ─────────────────────────────────────────────────────────── */
+/* iOS zooms the page when a focused field is under 16px — keep fields at 16px */
+@supports (-webkit-touch-callout: none) {
+  @media (max-width: 1024px) {
+    input:not([type='checkbox']):not([type='radio']):not([type='range']),
+    select,
+    textarea { font-size: max(16px, 1em) !important; }
+  }
+}
+
+/* Hover-only lift effects feel sticky on touch screens */
+@media (hover: none) {
+  .glass-card:hover { transform: none; }
+}
+
+/* ── Respect reduced-motion preferences ───────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Toast notifications (src/ui/toast.js)
+   ═══════════════════════════════════════════════════════════════════════════ */
+.aki-toast-region {
+  position: fixed;
+  top: calc(16px + var(--aki-safe-top));
+  right: calc(16px + var(--aki-safe-right));
+  z-index: 100000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(380px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.aki-toast {
+  --tone: #00d9ff;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 12px;
+  padding: 14px 14px 16px;
+  border-radius: 14px;
+  background: rgba(22, 22, 26, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  color: #ececf0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  overflow: hidden;
+  pointer-events: auto;
+  opacity: 0;
+  transform: translateY(-10px) scale(0.98);
+  transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.aki-toast.is-visible { opacity: 1; transform: none; }
+.aki-toast.is-leaving { opacity: 0; transform: translateX(16px); }
+
+.aki-toast--success { --tone: #22c55e; }
+.aki-toast--error { --tone: #ff4d4f; }
+.aki-toast--warning { --tone: #f5a524; }
+.aki-toast--info { --tone: #38bdf8; }
+
+.aki-toast__icon {
+  width: 32px; height: 32px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 10px;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 14%, transparent);
+}
+.aki-toast__icon svg { width: 18px; height: 18px; }
+.aki-toast__body { min-width: 0; padding-top: 1px; }
+.aki-toast__body strong { display: block; font-size: 0.86rem; font-weight: 650; margin-bottom: 2px; color: inherit; }
+.aki-toast__body p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #a9a9b3;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.aki-toast__close {
+  width: 28px; height: 28px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 8px;
+  background: transparent;
+  color: #8a8a93;
+  cursor: pointer;
+}
+.aki-toast__close:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+.aki-toast__close svg { width: 16px; height: 16px; }
+.aki-toast__progress {
+  position: absolute; left: 0; bottom: 0;
+  height: 3px; width: 100%;
+  background: var(--tone);
+  opacity: 0.75;
+  transform-origin: left;
+  animation: aki-toast-progress linear forwards;
+}
+.aki-toast.is-paused .aki-toast__progress { animation-play-state: paused; }
+@keyframes aki-toast-progress { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+html[data-theme='light'] .aki-toast {
+  background: var(--fr-paper-2);
+  border-color: var(--fr-ink);
+  border-radius: 10px;
+  box-shadow: var(--fr-shadow-lift);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  color: var(--fr-ink);
+  font-family: var(--fr-body);
+}
+html[data-theme='light'] .aki-toast__icon { border-radius: 6px; }
+html[data-theme='light'] .aki-toast__body strong { font-weight: 600; }
+html[data-theme='light'] .aki-toast__body p { color: var(--fr-muted); }
+html[data-theme='light'] .aki-toast__close { color: var(--fr-muted); border-radius: 6px; }
+html[data-theme='light'] .aki-toast__close:hover { background: var(--fr-paper); color: var(--fr-ink); }
+html[data-theme='light'] .aki-toast--success { --tone: var(--fr-green); }
+html[data-theme='light'] .aki-toast--error { --tone: var(--fr-error); }
+html[data-theme='light'] .aki-toast--warning { --tone: #b45309; }
+html[data-theme='light'] .aki-toast--info { --tone: #3f6577; }
+
+@media (max-width: 600px) {
+  .aki-toast-region {
+    top: auto;
+    bottom: calc(12px + var(--aki-safe-bottom));
+    left: 12px; right: 12px;
+    width: auto;
+  }
+  .aki-toast { transform: translateY(12px); }
+  .aki-toast.is-leaving { transform: translateY(12px); }
+}

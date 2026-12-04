@@ -1,0 +1,271 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   AKI — shared responsive layer
+   Every page keeps its own (scoped) look; this file only fixes *layout* on
+   tablets and phones. Selectors are anchored on #app so they outrank the
+   pages' scoped rules for the few layout properties set here. No colors live
+   in this file, so both the dark and light themes are untouched.
+
+   Breakpoints: ≤1024px tablet · ≤768px phone/large phone · ≤400px small phone
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. Workflow pages (Cleaning, Filtering, Preprocessing, Training,
+         Predict and the image-pipeline shell) ──────────────────────────── */
+
+@media (max-width: 1024px) {
+  #app :is(.cleaning-container, .filtering-container, .process-container, .training-container, .predict-container, .img-pipeline-root) .sidebar {
+    width: min(300px, 86vw);
+    padding-top: var(--aki-safe-top);
+    padding-bottom: var(--aki-safe-bottom);
+  }
+  /* The drawer is full-width, so show full tool names instead of abbreviations */
+  #app :is(.cleaning-container, .filtering-container, .process-container, .training-container, .predict-container) .sidebar .tool-label { display: inline; }
+  #app :is(.cleaning-container, .filtering-container, .process-container, .training-container, .predict-container) .sidebar .tool-abbr { display: none; }
+  #app :is(.cleaning-container, .filtering-container, .process-container, .training-container, .predict-container) .sidebar .nav-btn-text { display: inline; }
+
+  #app :is(.cleaning-container, .filtering-container, .process-container, .training-container, .predict-container, .img-pipeline-root) .content-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1024px) {
+  /* Header: [menu] … [actions]  /  [pipeline steps — swipeable] */
+  #app :is(.cleaning-container, .filtering-container, .process-container, .training-container, .predict-container, .img-pipeline-root) .top-header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: 'left right' 'center center';
+    align-items: center;
+    gap: 10px 8px;
+    padding: calc(10px + var(--aki-safe-top)) 12px 10px;
+    flex-wrap: nowrap;
+  }
+  #app :is(.cleaning-container, .filtering-container, .process-container, .training-container, .predict-container, .img-pipeline-root) .header-left {
+    grid-area: left;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #app :is(.cleaning-container, .filtering-container, .process-container, .training-container, .predict-container, .img-pipeline-root) .header-right {
+    grid-area: right;
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    gap: 6px;
+    min-width: 0;
+  }
+  #app :is(.cleaning-container, .filtering-container, .process-container, .training-container, .predict-container, .img-pipeline-root) .header-center {
+    grid-area: center;
+    order: 0;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    justify-content: flex-start;
+  }
+  #app :is(.cleaning-container, .filtering-container, .process-container, .training-container, .predict-container, .img-pipeline-root) .pipeline-scroll {
+    width: 100%;
+    justify-content: flex-start;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    padding: 0;
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent);
+  }
+  #app :is(.cleaning-container, .filtering-container, .process-container, .training-container, .predict-container, .img-pipeline-root) .pipeline-scroll::-webkit-scrollbar { display: none; }
+  #app :is(.cleaning-container, .filtering-container, .process-container, .training-container, .predict-container, .img-pipeline-root) .pipeline {
+    width: max-content;
+    justify-content: flex-start;
+    margin-right: 28px;
+  }
+  #app :is(.cleaning-container, .filtering-container, .process-container, .training-container, .predict-container, .img-pipeline-root) .step {
+    flex-shrink: 0;
+    padding: 8px 14px;
+    scroll-snap-align: start;
+  }
+
+  /* Content */
+}
+
+@media (max-width: 768px) {
+  #app :is(.cleaning-container, .filtering-container, .process-container, .training-container, .predict-container, .img-pipeline-root) .header-right .desktop-text { display: none; }
+  #app :is(.cleaning-container, .filtering-container, .process-container, .training-container, .predict-container, .img-pipeline-root) .header-right > :is(button, a) {
+    height: 40px;
+    min-width: 40px;
+    padding: 0 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 12px;
+    flex-shrink: 0;
+  }
+  /* Panels stack at their natural height and the page area scrolls
+     (a grid squeezed each panel to a fixed slice of the screen) */
+  #app :is(.cleaning-container, .filtering-container, .process-container, .training-container, .predict-container, .img-pipeline-root) .content-grid {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 12px calc(20px + var(--aki-safe-bottom));
+    gap: 14px;
+  }
+  #app :is(.cleaning-container, .filtering-container, .process-container, .training-container, .predict-container) .content-grid > * {
+    flex: 0 0 auto;
+    min-height: 0;
+    width: 100%;
+  }
+  #app :is(.cleaning-container, .filtering-container, .process-container, .training-container, .predict-container) :is(.panel-head, .sub-tabs, .table-pagination) {
+    flex-shrink: 0;
+  }
+  #app :is(.cleaning-container, .filtering-container, .process-container, .training-container, .predict-container) .panel-head {
+    padding: 12px 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  #app :is(.cleaning-container, .filtering-container, .process-container, .training-container, .predict-container) .sub-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  #app :is(.cleaning-container, .filtering-container, .process-container, .training-container, .predict-container) .sub-tabs::-webkit-scrollbar { display: none; }
+  #app :is(.cleaning-container, .filtering-container, .process-container, .training-container, .predict-container) .sub-tabs .tab { flex: 0 0 auto; }
+
+  /* Data tables: show a useful number of rows and scroll inside */
+  #app :is(.cleaning-container, .filtering-container, .predict-container, .training-container) .table-wrap {
+    flex: none;
+    min-height: 260px;
+    max-height: 62vh;
+    max-height: 62dvh;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Pagination layout lives in pagination.css (container queries) */
+
+  /* Forms inside panels stack into one column on narrow screens */
+  #app :is(.cleaning-container, .filtering-container, .process-container, .training-container, .predict-container) .sidebar-footer {
+    padding-bottom: calc(12px + var(--aki-safe-bottom));
+  }
+}
+
+@media (max-width: 400px) {
+  #app :is(.cleaning-container, .filtering-container, .process-container, .training-container, .predict-container, .img-pipeline-root) .header-right > :is(button, a) {
+    min-width: 38px;
+    height: 38px;
+    padding: 0 9px;
+  }
+  #app :is(.cleaning-container, .filtering-container, .process-container, .training-container, .predict-container) .inputs-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── 2. Upload pages (tabular Upload + image-pipeline Upload) ─────────── */
+
+@media (max-width: 1024px) {
+  #app .lucrative-dashboard .content-grid { flex-direction: column; }
+  #app .lucrative-dashboard .panel { height: auto; flex: none; }
+  #app .lucrative-dashboard {
+    align-items: stretch;
+    justify-content: stretch;
+  }
+  #app .lucrative-dashboard .glass-container {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  #app .lucrative-dashboard .dashboard-header {
+    height: auto;
+    min-height: 58px;
+    padding: calc(9px + var(--aki-safe-top)) 12px 9px;
+    gap: 10px;
+  }
+  #app .lucrative-dashboard .brand { gap: 10px; min-width: 0; }
+  #app .lucrative-dashboard .brand-text { min-width: 0; }
+  #app .lucrative-dashboard .brand-text h1 { font-size: 1.15rem; white-space: nowrap; }
+  #app .lucrative-dashboard .brand-text small { display: none; }
+  #app .lucrative-dashboard .logo-box { width: 36px; height: 36px; flex-shrink: 0; }
+  #app .lucrative-dashboard .header-buttons { gap: 6px; flex-shrink: 0; }
+  #app .lucrative-dashboard .header-buttons > button span { display: none; }
+  #app .lucrative-dashboard .header-buttons > button {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+  }
+  #app .lucrative-dashboard .content-grid {
+    padding: 16px 14px calc(24px + var(--aki-safe-bottom));
+    gap: 18px;
+  }
+}
+
+/* ── 3. Data Processing (dataset preview) ─────────────────────────────── */
+
+@media (max-width: 768px) {
+  #app .data-processing-container {
+    padding: calc(10px + var(--aki-safe-top)) 10px calc(10px + var(--aki-safe-bottom));
+  }
+  #app .data-processing-container .nav-bar {
+    padding: 12px;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  /* Notification should not cover the navigation on phones */
+  #app .data-processing-container .floating-toast {
+    top: auto;
+    bottom: calc(14px + var(--aki-safe-bottom));
+    left: 12px;
+    right: 12px;
+    justify-content: flex-start;
+  }
+}
+
+/* ── 4. Profile, Subscription ──────────────────────────────────────────── */
+
+@media (max-width: 640px) {
+  #app #subscription-app .nav-container { padding: 0 12px; gap: 8px; }
+  #app #subscription-app .nav-back-btn span { display: none; }
+  #app #subscription-app .nav-back-btn {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 12px;
+    flex-shrink: 0;
+  }
+  #app #subscription-app .nav-right { gap: 8px; }
+  #app #subscription-app .usage-status { padding: 7px 11px; white-space: nowrap; }
+  #app #subscription-app .pricing-container { padding: 32px 14px; }
+}
+
+/* ── 5. AKI ChatBot (landing page) ─────────────────────────────────────── */
+
+#app .aki-chatbot-root > .fixed.bottom-6 {
+  bottom: calc(1.5rem + var(--aki-safe-bottom));
+  right: calc(1.5rem + var(--aki-safe-right));
+}
+
+@media (max-width: 640px) {
+  #app .aki-chatbot-root > .fixed.bottom-6 {
+    bottom: calc(1rem + var(--aki-safe-bottom));
+    right: calc(1rem + var(--aki-safe-right));
+  }
+  /* The chat window becomes a centered bottom sheet */
+  #app .aki-chatbot-root .chatbot-window {
+    left: 8px;
+    right: 8px;
+    width: auto;
+    bottom: calc(8px + var(--aki-safe-bottom));
+    height: min(640px, calc(100dvh - 16px - var(--aki-safe-top) - var(--aki-safe-bottom)));
+    max-height: none;
+    border-radius: 22px;
+  }
+}

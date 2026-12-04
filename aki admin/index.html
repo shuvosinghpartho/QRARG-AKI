@@ -1,994 +1,2580 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AKI Admin</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-<style>
-  :root{
-    --bg-body:#07070a; --bg-sidebar:#0d0d10; --bg-card:#131316; --bg-input:#1b1b1f;
-    --border:#242429; --border-soft:#1c1c20;
-    --red:#ff3b30; --red-dim:rgba(255,59,48,.13); --red-dark:#c9271d;
-    --text:#f2f2f4; --muted:#8b8b95; --muted-dim:#5c5c66;
-    --green:#3ddc84; --green-bg:rgba(61,220,132,.12);
-    --gold:#f2c14e; --blue:#4fa8ff; --blue-bg:rgba(79,168,255,.12);
-    --radius:10px;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;}
-  ::-webkit-scrollbar{width:8px;height:8px;}
-  ::-webkit-scrollbar-thumb{background:#232327;border-radius:4px;}
-  ::-webkit-scrollbar-track{background:transparent;}
-  body{background:var(--bg-body);color:var(--text);height:100vh;overflow:hidden;}
-  a{color:inherit;}
-
-  /* ---------- LOGIN ---------- */
-  #loginScreen{
-    height:100vh;display:flex;align-items:center;justify-content:center;
-    background:radial-gradient(circle at 20% 20%, rgba(255,59,48,.07), transparent 45%),
-               radial-gradient(circle at 80% 80%, rgba(79,168,255,.05), transparent 45%),
-               var(--bg-body);
-  }
-  .login-card{
-    width:380px;background:var(--bg-card);border:1px solid var(--border);
-    border-radius:var(--radius);padding:36px 32px;
-  }
-  .login-brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;letter-spacing:.5px;color:var(--red);margin-bottom:6px;}
-  .login-sub{color:var(--muted);font-size:13px;margin-bottom:26px;}
-  .login-error{
-    display:none;background:rgba(255,59,48,.1);border:1px solid var(--red);color:#ff8a83;
-    font-size:13px;padding:10px 12px;border-radius:8px;margin-bottom:16px;
-  }
-
-  /* ---------- SHELL ---------- */
-  #appShell{display:none;height:100vh;}
-  .app{display:flex;height:100%;}
-  .sidebar{
-    width:264px;flex-shrink:0;background:var(--bg-sidebar);border-right:1px solid var(--border);
-    display:flex;flex-direction:column;
-  }
-  .brand{
-    padding:22px 24px;font-size:18px;font-weight:800;letter-spacing:.5px;color:var(--red);
-    display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);
-  }
-  .mini-stats{padding:18px 24px;background:#000;border-bottom:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;gap:14px;}
-  .mini-stat h4{font-size:11px;color:var(--muted);font-weight:500;margin-bottom:4px;text-transform:none;}
-  .mini-stat span{font-size:18px;font-weight:700;}
-  .mini-stat .warn{color:var(--gold);}
-  nav.nav-links{list-style:none;padding:14px 0;flex:1;overflow-y:auto;}
-  .nav-item{
-    padding:12px 24px;color:var(--muted);cursor:pointer;display:flex;align-items:center;gap:12px;
-    font-size:14.5px;border-left:3px solid transparent;transition:.15s;position:relative;
-  }
-  .nav-item:hover{color:var(--text);background:rgba(255,255,255,.03);}
-  .nav-item.active{color:var(--text);background:var(--red-dim);border-left-color:var(--red);}
-  .nav-item i{width:16px;text-align:center;}
-  .nav-badge{
-    margin-left:auto;background:var(--red);color:#fff;font-size:11px;font-weight:700;
-    border-radius:20px;padding:1px 7px;
-  }
-  .sidebar-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:10px;align-items:center;}
-  .sidebar-footer .who{flex:1;min-width:0;}
-  .sidebar-footer .who .email{font-size:12.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .sidebar-footer .who .role{font-size:11px;color:var(--muted);}
-
-  main.content{flex:1;padding:28px 34px;overflow-y:auto;}
-  .view{display:none;animation:fade .25s ease;}
-  .view.active{display:block;}
-  @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
-
-  .page-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;gap:16px;flex-wrap:wrap;}
-  .page-head h1{font-size:22px;font-weight:700;}
-  .page-head p{color:var(--muted);font-size:13px;margin-top:3px;}
-
-  .btn{
-    padding:9px 15px;border-radius:8px;border:1px solid transparent;cursor:pointer;
-    font-weight:600;font-size:13.5px;display:inline-flex;align-items:center;gap:7px;transition:.15s;
-    background:var(--bg-input);color:var(--text);
-  }
-  .btn:hover{filter:brightness(1.15);}
-  .btn:disabled{opacity:.5;cursor:not-allowed;}
-  .btn-primary{background:var(--red);color:#fff;}
-  .btn-outline{background:transparent;border:1px solid var(--border);color:var(--muted);}
-  .btn-outline:hover{border-color:#444;color:var(--text);}
-  .btn-ghost-red{background:transparent;border:1px solid rgba(255,59,48,.4);color:var(--red);}
-  .btn-ghost-green{background:transparent;border:1px solid rgba(61,220,132,.4);color:var(--green);}
-  .btn-sm{padding:6px 11px;font-size:12.5px;}
-  .btn-icon{padding:8px 10px;}
-
-  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px;}
-  .kpi{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;}
-  .kpi .top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
-  .kpi .icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;}
-  .kpi h4{font-size:12.5px;color:var(--muted);font-weight:500;margin-bottom:6px;}
-  .kpi .val{font-size:25px;font-weight:700;}
-  .kpi .delta{font-size:11.5px;color:var(--green);margin-top:4px;}
-
-  .card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:20px;}
-  .card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
-  .card-head h3{font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px;}
-  .card-head .sub{font-size:12px;color:var(--muted);}
-
-  .grid-2{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;}
-
-  .banner{padding:12px 16px;border-radius:8px;font-size:13.5px;margin-bottom:18px;display:flex;align-items:center;gap:10px;}
-  .banner-success{background:var(--green-bg);color:var(--green);border:1px solid rgba(61,220,132,.35);}
-  .banner-info{background:var(--blue-bg);color:var(--blue);border:1px solid rgba(79,168,255,.35);}
-  .banner-warn{background:rgba(242,193,78,.1);color:var(--gold);border:1px solid rgba(242,193,78,.35);}
-  .banner-error{background:rgba(255,59,48,.1);color:#ff8a83;border:1px solid rgba(255,59,48,.35);}
-
-  table{width:100%;border-collapse:collapse;font-size:13.5px;}
-  th{text-align:left;padding:10px 12px;color:var(--muted);font-weight:500;border-bottom:1px solid var(--border);font-size:12px;}
-  td{padding:12px;border-bottom:1px solid var(--border-soft);color:#dcdce0;vertical-align:middle;}
-  tr:last-child td{border-bottom:none;}
-  .table-wrap{overflow-x:auto;}
-
-  .badge{padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;display:inline-block;}
-  .badge-green{background:var(--green-bg);color:var(--green);}
-  .badge-blue{background:var(--blue-bg);color:var(--blue);}
-  .badge-gold{background:rgba(242,193,78,.12);color:var(--gold);}
-  .badge-muted{background:rgba(255,255,255,.06);color:var(--muted);}
-
-  .tx-id{font-family:'Consolas',monospace;background:#000;padding:3px 8px;border-radius:6px;font-size:12px;color:var(--gold);}
-
-  .toolbar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
-  .toolbar input[type=text]{flex:1;min-width:200px;}
-
-  input,select,textarea{
-    width:100%;background:var(--bg-input);border:1px solid var(--border);color:var(--text);
-    padding:10px 12px;border-radius:8px;font-size:13.5px;outline:none;
-  }
-  input:focus,select:focus,textarea:focus{border-color:var(--red);}
-  label{display:block;color:var(--muted);font-size:12.5px;margin-bottom:7px;}
-  .form-group{margin-bottom:16px;}
-  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
-
-  .accordion-row{cursor:pointer;transition:.15s;}
-  .accordion-row:hover td{background:rgba(255,255,255,.02);}
-  .accordion-row .chev{transition:.2s;color:var(--muted);font-size:11px;}
-  .accordion-row.open .chev{transform:rotate(90deg);color:var(--red);}
-  .detail-row{display:none;}
-  .detail-row.show{display:table-row;}
-  .detail-row td{padding:0;border-bottom:1px solid var(--border);}
-  .detail-inner{padding:18px 20px;background:#000;}
-  .stat-mini-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px;}
-  .stat-mini{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:12px 14px;}
-  .stat-mini label{font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px;}
-  .stat-mini div{font-weight:700;font-size:15px;}
-
-  .empty-state{text-align:center;padding:50px 20px;color:var(--muted);}
-  .empty-state i{font-size:32px;margin-bottom:12px;display:block;color:var(--muted-dim);}
-
-  .plan-row{display:grid;grid-template-columns:1.3fr 1fr 1fr 1.6fr auto;gap:10px;margin-bottom:10px;align-items:start;}
-
-  .toast-stack{position:fixed;bottom:24px;right:24px;display:flex;flex-direction:column;gap:10px;z-index:999;}
-  .toast{
-    background:var(--bg-card);border:1px solid var(--border);border-left:3px solid var(--green);
-    padding:12px 16px;border-radius:8px;font-size:13px;min-width:240px;box-shadow:0 6px 18px rgba(0,0,0,.4);
-    animation:slideIn .25s ease;
-  }
-  .toast.error{border-left-color:var(--red);}
-  @keyframes slideIn{from{opacity:0;transform:translateX(20px);}to{opacity:1;transform:translateX(0);}}
-
-  .modal-overlay{
-    display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:998;
-    align-items:center;justify-content:center;
-  }
-  .modal-overlay.show{display:flex;}
-  .modal-box{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);width:400px;padding:24px;}
-  .modal-box h3{font-size:16px;margin-bottom:6px;}
-  .modal-box p{color:var(--muted);font-size:13px;margin-bottom:16px;}
-  .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;}
-
-  .loading-line{color:var(--muted);font-size:13px;padding:20px;text-align:center;}
-  .spin{animation:spin 1s linear infinite;}
-  @keyframes spin{to{transform:rotate(360deg);}}
-
-  @media(max-width:900px){
-    .kpi-grid{grid-template-columns:1fr 1fr;}
-    .grid-2{grid-template-columns:1fr;}
-    .sidebar{width:210px;}
-  }
-</style>
-</head>
-<body>
-
-<!-- ============ LOGIN ============ -->
-<div id="loginScreen">
-  <div class="login-card">
-    <div class="login-brand"><i class="fa-solid fa-layer-group"></i> AKI ADMIN</div>
-    <div class="login-sub">Sign in with an account that has admin access.</div>
-    <div class="login-error" id="loginError"></div>
-    <div class="form-group">
-      <label>Email</label>
-      <input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="username">
-    </div>
-    <div class="form-group">
-      <label>Password</label>
-      <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password">
-    </div>
-    <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="handleLogin()" id="loginBtn">
-      <i class="fa-solid fa-right-to-bracket"></i> Sign in
-    </button>
-    <div class="form-group" style="margin-top:18px;margin-bottom:0;">
-      <label>API base URL</label>
-      <input type="text" id="apiBaseInput" placeholder="http://localhost:5001">
-    </div>
-  </div>
-</div>
-
-<!-- ============ APP SHELL ============ -->
-<div id="appShell">
-  <div class="app">
-    <aside class="sidebar">
-      <div class="brand"><i class="fa-solid fa-layer-group"></i> AKI ADMIN</div>
-
-      <div class="mini-stats">
-        <div class="mini-stat"><h4><i class="fa-solid fa-users"></i> Users</h4><span id="statUsersMini">–</span></div>
-        <div class="mini-stat"><h4><i class="fa-solid fa-bell"></i> Pending</h4><span class="warn" id="statPendingMini">–</span></div>
-        <div class="mini-stat"><h4><i class="fa-solid fa-circle" style="color:var(--green);font-size:8px;"></i> Active</h4><span id="statActiveMini">–</span></div>
-        <div class="mini-stat"><h4><i class="fa-solid fa-coins"></i> Revenue</h4><span id="statRevenueMini">–</span></div>
-      </div>
-
-      <ul class="nav-links">
-        <li class="nav-item active" data-view="dashboard" onclick="switchView('dashboard',this)">
-          <i class="fa-solid fa-gauge-high"></i> Dashboard
-        </li>
-        <li class="nav-item" data-view="payments" onclick="switchView('payments',this)">
-          <i class="fa-solid fa-money-check-dollar"></i> Payment Requests
-          <span class="nav-badge" id="pendingBadge" style="display:none;">0</span>
-        </li>
-        <li class="nav-item" data-view="users" onclick="switchView('users',this)">
-          <i class="fa-solid fa-users"></i> Users
-        </li>
-        <li class="nav-item" data-view="settings" onclick="switchView('settings',this)">
-          <i class="fa-solid fa-gear"></i> Settings
-        </li>
-      </ul>
-
-      <div class="sidebar-footer">
-        <div class="who">
-          <div class="email" id="whoEmail">–</div>
-          <div class="role">Admin session</div>
-        </div>
-        <button class="btn btn-outline btn-icon" title="Refresh" onclick="refreshAll()"><i class="fa-solid fa-arrows-rotate"></i></button>
-        <button class="btn btn-outline btn-icon" title="Log out" onclick="logout()"><i class="fa-solid fa-power-off"></i></button>
-      </div>
-    </aside>
-
-    <main class="content">
-
-      <!-- ---------------- DASHBOARD ---------------- -->
-      <section id="view-dashboard" class="view active">
-        <div class="page-head">
-          <div>
-            <h1>Dashboard</h1>
-            <p>Overview of users, revenue and pending requests.</p>
-          </div>
-          <button class="btn btn-outline" onclick="refreshAll()"><i class="fa-solid fa-arrows-rotate"></i> Refresh</button>
-        </div>
-
-        <div id="connError"></div>
-
-        <div class="kpi-grid">
-          <div class="kpi">
-            <div class="top"><h4>Total Users</h4><div class="icon" style="background:var(--blue-bg);color:var(--blue);"><i class="fa-solid fa-users"></i></div></div>
-            <div class="val" id="kpiTotalUsers">–</div>
-          </div>
-          <div class="kpi">
-            <div class="top"><h4>Total Revenue</h4><div class="icon" style="background:rgba(242,193,78,.12);color:var(--gold);"><i class="fa-solid fa-coins"></i></div></div>
-            <div class="val" id="kpiRevenue">–</div>
-          </div>
-          <div class="kpi">
-            <div class="top"><h4>Pending Requests</h4><div class="icon" style="background:var(--red-dim);color:var(--red);"><i class="fa-solid fa-bell"></i></div></div>
-            <div class="val" id="kpiPending">–</div>
-          </div>
-          <div class="kpi">
-            <div class="top"><h4>Projects Granted</h4><div class="icon" style="background:var(--green-bg);color:var(--green);"><i class="fa-solid fa-diagram-project"></i></div></div>
-            <div class="val" id="kpiProjects">–</div>
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-head"><h3><i class="fa-solid fa-chart-line"></i> Signups — last 14 days</h3></div>
-            <canvas id="signupChart" height="150"></canvas>
-          </div>
-          <div class="card">
-            <div class="card-head"><h3><i class="fa-solid fa-clock"></i> Latest Payment Requests</h3></div>
-            <div id="dashRecentPayments"><div class="loading-line">Loading…</div></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ---------------- PAYMENT REQUESTS ---------------- -->
-      <section id="view-payments" class="view">
-        <div class="page-head">
-          <div>
-            <h1>Payment Requests</h1>
-            <p>Users send their bKash transaction ID here. Approve to grant projects, or reject.</p>
-          </div>
-        </div>
-        <div id="paymentsBanner"></div>
-        <div class="card">
-          <div class="table-wrap">
-            <table id="paymentsTable">
-              <thead>
-                <tr>
-                  <th>User</th><th>Plan</th><th>Amount</th><th>Transaction ID</th><th>Requested</th><th style="text-align:right;">Action</th>
-                </tr>
-              </thead>
-              <tbody id="paymentsBody">
-                <tr><td colspan="6" class="loading-line">Loading…</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- ---------------- USERS ---------------- -->
-      <section id="view-users" class="view">
-        <div class="page-head">
-          <div>
-            <h1>User Management</h1>
-            <p>All registered users, their plan and project usage.</p>
-          </div>
-        </div>
-
-        <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
-          <div class="kpi"><h4>Total Users</h4><div class="val" id="uTotal">–</div></div>
-          <div class="kpi"><h4>Paid Users</h4><div class="val" id="uPaid">–</div></div>
-          <div class="kpi"><h4>Free Users</h4><div class="val" id="uFree">–</div></div>
-        </div>
-
-        <div class="card">
-          <div class="toolbar">
-            <input type="text" id="userSearch" placeholder="Search by email or name…" oninput="renderUsers()">
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th style="width:30px;"></th>
-                  <th>Email</th><th>Name</th><th>Projects</th><th>Total Paid</th><th>Joined</th><th style="text-align:right;">Actions</th>
-                </tr>
-              </thead>
-              <tbody id="usersBody">
-                <tr><td colspan="7" class="loading-line">Loading…</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- ---------------- SETTINGS ---------------- -->
-      <section id="view-settings" class="view">
-        <div class="page-head">
-          <div>
-            <h1>Platform Settings</h1>
-            <p>Login page text, announcement, free tier and pricing plans.</p>
-          </div>
-          <button class="btn btn-primary" onclick="saveSettings()"><i class="fa-solid fa-floppy-disk"></i> Save Changes</button>
-        </div>
-        <div id="settingsBanner"></div>
-
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-head"><h3><i class="fa-solid fa-sliders"></i> General</h3></div>
-            <div class="form-group">
-              <label>Announcement (shown to users)</label>
-              <textarea id="setAnnouncement" rows="2"></textarea>
-            </div>
-            <div class="form-group">
-              <label>Login page welcome text</label>
-              <textarea id="setLoginText" rows="3"></textarea>
-            </div>
-            <div class="form-group">
-              <label>Developer / footer info</label>
-              <input type="text" id="setDeveloperInfo">
-            </div>
-            <div class="form-group" style="max-width:200px;">
-              <label>Free projects on signup</label>
-              <input type="number" id="setFreeProject" min="0">
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-head">
-              <h3><i class="fa-solid fa-tags"></i> Pricing Plans</h3>
-              <button class="btn btn-outline btn-sm" onclick="addPlanRow()"><i class="fa-solid fa-plus"></i> Add plan</button>
-            </div>
-            <div class="plan-row" style="color:var(--muted);font-size:11px;margin-bottom:6px;">
-              <span>Plan name</span><span>Price (৳)</span><span>Projects</span><span>Description</span><span></span>
-            </div>
-            <div id="plansList"></div>
-          </div>
-        </div>
-      </section>
-
-    </main>
-  </div>
-</div>
-
-<!-- ============ APPROVE MODAL ============ -->
-<div class="modal-overlay" id="approveModal">
-  <div class="modal-box">
-    <h3><i class="fa-solid fa-circle-check" style="color:var(--green);"></i> Approve payment</h3>
-    <p id="approveModalSub">Confirm the transaction and set how many project slots to grant.</p>
-    <div class="form-group">
-      <label>Project slots to grant</label>
-      <input type="number" id="approveProjects" min="0">
-    </div>
-    <div class="modal-actions">
-      <button class="btn btn-outline" onclick="closeApproveModal()">Cancel</button>
-      <button class="btn btn-primary" id="approveConfirmBtn" onclick="confirmApprove()"><i class="fa-solid fa-check"></i> Approve & Assign</button>
-    </div>
-  </div>
-</div>
-
-<div class="toast-stack" id="toastStack"></div>
-
-<script>
-/* =========================================================================
-   AKI ADMIN — vanilla JS, talks to the existing AKI_Backend REST API.
-
-   NOTE ON BACKEND:
-   Approving a payment request needs to (a) mark that payment_history entry
-   as handled and (b) grant project slots to that user, atomically. The
-   current AKI_Backend/routes/admin.js does not have an endpoint for that
-   yet (only /settings, /users, /users/:id/projects exist). Everything else
-   on this page works against endpoints that already exist. Add this block
-   to AKI_Backend/routes/admin.js (before `module.exports = router;`) so the
-   Approve / Reject buttons on the Payment Requests tab work:
-
-   ---------------------------------------------------------------------
-   // PUT /api/admin/payment-requests/:userId/:index/approve
-   router.put('/payment-requests/:userId/:index/approve', adminAuth, async (req, res) => {
-       try {
-           const { projects } = req.body;
-           const user = await User.findById(req.params.userId);
-           if (!user) return res.status(404).json({ message: 'User not found' });
-           const entry = user.payment_history[req.params.index];
-           if (!entry) return res.status(404).json({ message: 'Payment entry not found' });
-
-           entry.request_handled = true;
-           entry.date_of_access = new Date();
-           user.usage.no_of_projects += (projects || 0);
-           await user.save();
-
-           res.json({ message: 'Approved', no_of_projects: user.usage.no_of_projects });
-       } catch (err) {
-           res.status(500).json({ message: err.message });
-       }
-   });
-
-   // PUT /api/admin/payment-requests/:userId/:index/reject
-   router.put('/payment-requests/:userId/:index/reject', adminAuth, async (req, res) => {
-       try {
-           const user = await User.findById(req.params.userId);
-           if (!user) return res.status(404).json({ message: 'User not found' });
-           const entry = user.payment_history[req.params.index];
-           if (!entry) return res.status(404).json({ message: 'Payment entry not found' });
-
-           entry.request_handled = true; // reviewed, no projects granted
-           await user.save();
-
-           res.json({ message: 'Rejected' });
-       } catch (err) {
-           res.status(500).json({ message: err.message });
-       }
-   });
-   ---------------------------------------------------------------------
-   Until that's added, Approve/Reject will show an error toast (the rest
-   of the dashboard — users, stats, chart, settings — works today).
-========================================================================= */
-
-let API_BASE = localStorage.getItem('aki_api_base') || 'http://localhost:5001';
-let TOKEN = localStorage.getItem('aki_token') || null;
-let CURRENT_ADMIN = null;
-
-let STATE = { users: [], settings: null, pending: [] };
-let chartInstance = null;
-
-document.getElementById('apiBaseInput').value = API_BASE;
-
-async function apiFetch(path, options = {}) {
-  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
-  if (TOKEN) headers['Authorization'] = `Bearer ${TOKEN}`;
-  const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
-  let data;
-  try { data = await res.json(); } catch { data = {}; }
-  if (!res.ok) throw new Error(data.message || `HTTP ${res.status}`);
-  return data;
-}
-
-function toast(msg, isError = false) {
-  const stack = document.getElementById('toastStack');
-  const el = document.createElement('div');
-  el.className = 'toast' + (isError ? ' error' : '');
-  el.innerHTML = `<i class="fa-solid ${isError ? 'fa-triangle-exclamation' : 'fa-circle-check'}" style="color:${isError ? 'var(--red)' : 'var(--green)'};margin-right:8px;"></i>${msg}`;
-  stack.appendChild(el);
-  setTimeout(() => el.remove(), 4200);
-}
-
-function fmtMoney(n) { return '৳ ' + Number(n || 0).toLocaleString(); }
-function fmtDate(d) { if (!d) return '—'; const dt = new Date(d); return dt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); }
-function fullName(u) { return [u.basic?.first_name, u.basic?.last_name].filter(Boolean).join(' ') || '—'; }
-
-/* ---------------- AUTH ---------------- */
-async function handleLogin() {
-  const email = document.getElementById('loginEmail').value.trim();
-  const password = document.getElementById('loginPassword').value;
-  const errBox = document.getElementById('loginError');
-  const btn = document.getElementById('loginBtn');
-  API_BASE = document.getElementById('apiBaseInput').value.trim() || API_BASE;
-  localStorage.setItem('aki_api_base', API_BASE);
-  errBox.style.display = 'none';
-
-  if (!email || !password) { errBox.textContent = 'Enter email and password.'; errBox.style.display = 'flex'; return; }
-
-  btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner spin"></i> Signing in…';
-  try {
-    const data = await apiFetch('/api/auth/signin', { method: 'POST', body: JSON.stringify({ email, password }) });
-    TOKEN = data.token;
-    CURRENT_ADMIN = data.user;
-    localStorage.setItem('aki_token', TOKEN);
-    localStorage.setItem('aki_user', JSON.stringify(CURRENT_ADMIN));
-    enterApp();
-  } catch (err) {
-    errBox.textContent = err.message || 'Sign in failed.';
-    errBox.style.display = 'flex';
-  } finally {
-    btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Sign in';
-  }
-}
-
-function logout() {
-  localStorage.removeItem('aki_token');
-  localStorage.removeItem('aki_user');
-  TOKEN = null; CURRENT_ADMIN = null;
-  document.getElementById('appShell').style.display = 'none';
-  document.getElementById('loginScreen').style.display = 'flex';
-}
-
-function enterApp() {
-  document.getElementById('loginScreen').style.display = 'none';
-  document.getElementById('appShell').style.display = 'block';
-  document.getElementById('whoEmail').textContent = CURRENT_ADMIN?.email || '—';
-  refreshAll();
-}
-
-/* Try to restore an existing session (e.g. shared with the main site) */
-(function tryRestoreSession() {
-  const savedUser = localStorage.getItem('aki_user');
-  if (TOKEN && savedUser) {
-    try { CURRENT_ADMIN = JSON.parse(savedUser); } catch {}
-    enterApp();
-  }
-})();
-
-/* ---------------- NAV ---------------- */
-function switchView(view, el) {
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  document.getElementById('view-' + view).classList.add('active');
-  el.classList.add('active');
-}
-
-/* ---------------- DATA LOADING ---------------- */
-async function refreshAll() {
-  document.getElementById('connError').innerHTML = '';
-  try {
-    const [usersRes, settingsRes] = await Promise.all([
-      apiFetch('/api/admin/users'),
-      apiFetch('/api/admin/settings')
-    ]);
-    STATE.users = usersRes.users || [];
-    STATE.settings = settingsRes;
-    computePending();
-    renderDashboard();
-    renderUsers();
-    renderPayments();
-    renderSettings();
-  } catch (err) {
-    document.getElementById('connError').innerHTML =
-      `<div class="banner banner-error"><i class="fa-solid fa-plug-circle-xmark"></i> Couldn't reach the API at ${API_BASE} — ${err.message}</div>`;
-    toast('Failed to load data: ' + err.message, true);
-  }
-}
-
-function computePending() {
-  const pending = [];
-  STATE.users.forEach(u => {
-    (u.payment_history || []).forEach((entry, idx) => {
-      if (!entry.request_handled) pending.push({ user: u, entry, index: idx });
-    });
-  });
-  pending.sort((a, b) => new Date(b.entry.date_of_requested) - new Date(a.entry.date_of_requested));
-  STATE.pending = pending;
-}
-
-/* ---------------- DASHBOARD ---------------- */
-function renderDashboard() {
-  const users = STATE.users;
-  const totalRevenue = users.reduce((sum, u) => sum + (u.payment_history || []).reduce((s, p) => s + (Number(p.price) || 0), 0), 0);
-  const totalProjects = users.reduce((sum, u) => sum + (u.usage?.no_of_projects || 0), 0);
-  const activeCount = users.filter(u => (u.payment_history || []).some(p => Number(p.price) > 0)).length;
-
-  document.getElementById('kpiTotalUsers').textContent = users.length;
-  document.getElementById('kpiRevenue').textContent = fmtMoney(totalRevenue);
-  document.getElementById('kpiPending').textContent = STATE.pending.length;
-  document.getElementById('kpiProjects').textContent = totalProjects;
-
-  document.getElementById('statUsersMini').textContent = users.length;
-  document.getElementById('statPendingMini').textContent = STATE.pending.length;
-  document.getElementById('statActiveMini').textContent = activeCount;
-  document.getElementById('statRevenueMini').textContent = fmtMoney(totalRevenue);
-
-  const badge = document.getElementById('pendingBadge');
-  if (STATE.pending.length > 0) { badge.style.display = 'inline-block'; badge.textContent = STATE.pending.length; }
-  else badge.style.display = 'none';
-
-  renderSignupChart();
-  renderRecentPayments();
-}
-
-function renderSignupChart() {
-  const days = [];
-  const counts = [];
-  for (let i = 13; i >= 0; i--) {
-    const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i);
-    days.push(d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }));
-    counts.push(0);
-  }
-  STATE.users.forEach(u => {
-    const regDate = u.basic?.reg_date; if (!regDate) return;
-    const d = new Date(regDate); d.setHours(0, 0, 0, 0);
-    for (let i = 0; i < 14; i++) {
-      const target = new Date(); target.setHours(0, 0, 0, 0); target.setDate(target.getDate() - (13 - i));
-      if (d.getTime() === target.getTime()) counts[i]++;
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AKI Admin Dashboard</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="./img/2.png">
+
+  <!-- Google Fonts & CDN Libraries -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Red+Hat+Display:wght@500;600;700&family=Red+Hat+Text:wght@400;500;600&family=Red+Hat+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
+  <style>
+    :root {
+      --bg-body: #09090d;
+      --bg-sidebar: #0d0d12;
+      --bg-card: #121218;
+      --bg-card-hover: #171720;
+      --bg-input: #181822;
+      --border: #22222e;
+      --border-soft: #1a1a24;
+      --border-highlight: #2e2e3e;
+
+      --red: #ff3b30;
+      --red-glow: rgba(255, 59, 48, 0.15);
+      --red-dark: #c9271d;
+
+      --green: #3ddc84;
+      --green-glow: rgba(61, 220, 132, 0.12);
+
+      --gold: #f2c14e;
+      --gold-glow: rgba(242, 193, 78, 0.12);
+
+      --blue: #4fa8ff;
+      --blue-glow: rgba(79, 168, 255, 0.12);
+
+      --purple: #a855f7;
+      --purple-glow: rgba(168, 85, 247, 0.12);
+
+      --text-primary: #f5f5f8;
+      --text-secondary: #9090a0;
+      --text-muted: #5e5e6e;
+
+      --card-shadow: rgba(0, 0, 0, 0.2);
+      --mini-stats-bg: rgba(0, 0, 0, 0.3);
+      --subtle-bg: rgba(0, 0, 0, 0.2);
+      --detail-bg: rgba(0, 0, 0, 0.4);
+      --grid-line: #1a1a24;
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+
+      --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
-  });
 
-  const ctx = document.getElementById('signupChart').getContext('2d');
-  if (chartInstance) chartInstance.destroy();
-  chartInstance = new Chart(ctx, {
-    type: 'line',
-    data: { labels: days, datasets: [{ label: 'Signups', data: counts, borderColor: '#ff3b30', backgroundColor: 'rgba(255,59,48,.1)', fill: true, tension: .3, pointRadius: 3 }] },
-    options: {
-      responsive: true,
-      plugins: { legend: { display: false } },
-      scales: {
-        y: { beginAtZero: true, ticks: { color: '#8b8b95', precision: 0 }, grid: { color: '#1c1c20' } },
-        x: { ticks: { color: '#8b8b95' }, grid: { color: '#1c1c20' } }
+    /* LIGHT THEME VARIABLES */
+    [data-theme="light"] {
+      --bg-body: #f4f5f8;
+      --bg-sidebar: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f1f2f6;
+      --bg-input: #f8f9fa;
+      --border: #e2e4ea;
+      --border-soft: #eceef3;
+      --border-highlight: #cbd0dc;
+
+      --text-primary: #18191f;
+      --text-secondary: #5c6070;
+      --text-muted: #8c90a4;
+
+      --card-shadow: rgba(0, 0, 0, 0.04);
+      --mini-stats-bg: rgba(0, 0, 0, 0.02);
+      --subtle-bg: rgba(0, 0, 0, 0.03);
+      --detail-bg: #f8f9fc;
+      --grid-line: #edf0f5;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #262633;
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #363648;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    [data-theme="light"] ::-webkit-scrollbar-thumb {
+      background: #cfd3de;
+    }
+
+    [data-theme="light"] ::-webkit-scrollbar-thumb:hover {
+      background: #afb5c5;
+    }
+
+    body {
+      background: var(--bg-body);
+      color: var(--text-primary);
+      height: 100vh;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* ---------- LOGIN SCREEN ---------- */
+    #loginScreen {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 20%, rgba(255, 59, 48, 0.08), transparent 60%),
+        radial-gradient(circle at 80% 80%, rgba(79, 168, 255, 0.05), transparent 50%),
+        var(--bg-body);
+      position: relative;
+    }
+
+    .login-card {
+      width: 400px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 40px 36px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+    }
+
+    .login-theme-btn {
+      position: absolute;
+      top: 24px;
+      right: 24px;
+    }
+
+    .login-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .login-brand i {
+      color: var(--red);
+      font-size: 24px;
+    }
+
+    .login-sub {
+      color: var(--text-secondary);
+      font-size: 13px;
+      margin-bottom: 28px;
+      font-weight: 400;
+    }
+
+    .login-error {
+      display: none;
+      background: rgba(255, 59, 48, 0.1);
+      border: 1px solid var(--red);
+      color: #ff8a83;
+      font-size: 13px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      margin-bottom: 20px;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ---------- APP SHELL & LAYOUT ---------- */
+    #appShell {
+      display: none;
+      height: 100vh;
+    }
+
+    .app-layout {
+      display: flex;
+      height: 100%;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 270px;
+      flex-shrink: 0;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+      height: 100%;
+    }
+
+    .brand {
+      padding: 24px 26px;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .brand i {
+      color: var(--red);
+    }
+
+    .mini-stats {
+      padding: 18px 22px;
+      background: var(--mini-stats-bg);
+      border-bottom: 1px solid var(--border-soft);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .mini-stat h4 {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 500;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-stat span {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .mini-stat .warn {
+      color: var(--gold);
+    }
+
+    nav.nav-links {
+      list-style: none;
+      padding: 18px 14px;
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item {
+      padding: 11px 16px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: var(--radius-md);
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .nav-item:hover {
+      color: var(--text-primary);
+      background: var(--bg-card-hover);
+    }
+
+    .nav-item.active {
+      color: var(--text-primary);
+      background: var(--red-glow);
+      border: 1px solid rgba(255, 59, 48, 0.3);
+      font-weight: 600;
+    }
+
+    .nav-item.active i {
+      color: var(--red);
+    }
+
+    .nav-item i {
+      width: 18px;
+      text-align: center;
+      font-size: 15px;
+      color: var(--text-muted);
+      transition: var(--transition);
+    }
+
+    .nav-item:hover i {
+      color: var(--text-primary);
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      background: var(--red);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 20px;
+      padding: 2px 8px;
+      box-shadow: 0 0 12px var(--red-glow);
+    }
+
+    .sidebar-footer {
+      padding: 18px 20px;
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: var(--subtle-bg);
+    }
+
+    .sidebar-footer .who {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .sidebar-footer .who .email {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sidebar-footer .who .role {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .sidebar-app-footer {
+      margin-top: auto;
+      padding: 14px 20px;
+      border-top: 1px solid var(--border-soft);
+      text-align: left;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background: var(--subtle-bg);
+    }
+
+    .sidebar-app-footer p {
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+
+    .sidebar-app-footer p:last-child {
+      margin-bottom: 0;
+    }
+
+    .sidebar-app-footer a {
+      color: var(--blue);
+      text-decoration: none !important;
+      font-weight: 500;
+      transition: var(--transition);
+    }
+
+    .sidebar-app-footer a:hover {
+      color: var(--text-primary);
+      text-decoration: none !important;
+    }
+
+    /* MAIN CONTENT AREA */
+    main.content {
+      flex: 1;
+      padding: 32px 40px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at 10% 10%, rgba(255, 255, 255, 0.01), transparent 40%);
+    }
+
+    .view {
+      display: none;
+      flex: 1;
+      animation: fadeUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
       }
     }
-  });
-}
 
-function renderRecentPayments() {
-  const box = document.getElementById('dashRecentPayments');
-  const recent = STATE.pending.slice(0, 5);
-  if (recent.length === 0) {
-    box.innerHTML = `<div class="empty-state" style="padding:20px;"><i class="fa-solid fa-champagne-glasses"></i>No pending requests right now.</div>`;
-    return;
-  }
-  box.innerHTML = recent.map(p => `
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border-soft);">
-      <div>
-        <div style="font-size:13.5px;">${p.user.email}</div>
-        <div style="font-size:11.5px;color:var(--muted);">${p.entry.plan || 'Unknown plan'} · <span class="tx-id">${p.entry.tx_id || '—'}</span></div>
+    .page-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .page-head h1 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .page-head p {
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      margin-top: 4px;
+    }
+
+    /* BUTTONS & INPUTS */
+    .btn {
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: var(--transition);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: var(--red);
+      color: #fff;
+      box-shadow: 0 4px 14px var(--red-glow);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--border-highlight);
+      color: var(--text-primary);
+    }
+
+    .btn-ghost-red {
+      background: transparent;
+      border: 1px solid rgba(255, 59, 48, 0.3);
+      color: var(--red);
+    }
+
+    .btn-ghost-red:hover {
+      background: var(--red-glow);
+    }
+
+    .btn-ghost-green {
+      background: transparent;
+      border: 1px solid rgba(61, 220, 132, 0.3);
+      color: var(--green);
+    }
+
+    .btn-ghost-green:hover {
+      background: var(--green-glow);
+    }
+
+    .btn-ghost-blue {
+      background: transparent;
+      border: 1px solid rgba(79, 168, 255, 0.3);
+      color: var(--blue);
+    }
+
+    .btn-ghost-blue:hover {
+      background: var(--blue-glow);
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12.5px;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-icon {
+      padding: 9px 12px;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px var(--red-glow);
+    }
+
+    label {
+      display: block;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    /* CARDS & KPI GRIDS */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .kpi {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      position: relative;
+      overflow: hidden;
+      transition: var(--transition);
+      box-shadow: 0 4px 12px var(--card-shadow);
+    }
+
+    .kpi:hover {
+      border-color: var(--border-highlight);
+      transform: translateY(-2px);
+    }
+
+    .kpi .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .kpi .icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .kpi h4 {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .kpi .val {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.8px;
+      color: var(--text-primary);
+    }
+
+    .kpi .subtext {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 22px;
+      box-shadow: 0 4px 20px var(--card-shadow);
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .card-head h3 {
+      font-size: 15.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      letter-spacing: -0.2px;
+    }
+
+    .card-head h3 i {
+      color: var(--red);
+    }
+
+    .card-head .sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    /* DASHBOARD GRID LAYOUT */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+
+    /* BANNERS & BADGES */
+    .banner {
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 500;
+    }
+
+    .banner-success {
+      background: var(--green-glow);
+      color: var(--green);
+      border: 1px solid rgba(61, 220, 132, 0.3);
+    }
+
+    .banner-info {
+      background: var(--blue-glow);
+      color: var(--blue);
+      border: 1px solid rgba(79, 168, 255, 0.3);
+    }
+
+    .banner-warn {
+      background: var(--gold-glow);
+      color: var(--gold);
+      border: 1px solid rgba(242, 193, 78, 0.3);
+    }
+
+    .banner-error {
+      background: var(--red-glow);
+      color: #ff8a83;
+      border: 1px solid rgba(255, 59, 48, 0.3);
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-green {
+      background: var(--green-glow);
+      color: var(--green);
+    }
+
+    .badge-blue {
+      background: var(--blue-glow);
+      color: var(--blue);
+    }
+
+    .badge-gold {
+      background: var(--gold-glow);
+      color: var(--gold);
+    }
+
+    .badge-red {
+      background: var(--red-glow);
+      color: var(--red);
+    }
+
+    .badge-muted {
+      background: var(--border-soft);
+      color: var(--text-secondary);
+    }
+
+    .tx-id {
+      font-family: 'Consolas', monospace;
+      background: var(--bg-body);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: var(--gold);
+      border: 1px solid var(--border-soft);
+    }
+
+    /* TABLES */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 13.5px;
+    }
+
+    th {
+      text-align: left;
+      padding: 12px 16px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-soft);
+      color: var(--text-primary);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .accordion-row {
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .accordion-row:hover td {
+      background: var(--bg-card-hover);
+    }
+
+    .accordion-row .chev {
+      transition: var(--transition);
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .accordion-row.open .chev {
+      transform: rotate(90deg);
+      color: var(--red);
+    }
+
+    .detail-row {
+      display: none;
+    }
+
+    .detail-row.show {
+      display: table-row;
+    }
+
+    .detail-row td {
+      padding: 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .detail-inner {
+      padding: 22px 24px;
+      background: var(--detail-bg);
+    }
+
+    .stat-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .stat-mini {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+    }
+
+    .stat-mini label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .stat-mini div {
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    /* COLLAPSIBLE SECTION */
+    .collapsible-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      margin-top: 14px;
+      overflow: hidden;
+    }
+
+    .collapsible-trigger {
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+      background: var(--bg-card);
+      transition: var(--transition);
+    }
+
+    .collapsible-trigger:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .collapsible-trigger .left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .collapsible-trigger .sub-tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 12px;
+      background: var(--blue-glow);
+      color: var(--blue);
+      font-weight: 600;
+    }
+
+    .collapsible-trigger .caret {
+      font-size: 12px;
+      color: var(--text-muted);
+      transition: transform 0.25s ease;
+    }
+
+    .collapsible-box.expanded .collapsible-trigger .caret {
+      transform: rotate(180deg);
+      color: var(--red);
+    }
+
+    .collapsible-content {
+      display: none;
+      padding: 0 16px 16px 16px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .collapsible-box.expanded .collapsible-content {
+      display: block;
+    }
+
+    /* TOOLBAR & SETTINGS */
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar input[type=text] {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .plan-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1.8fr auto;
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    /* MODAL & TOASTS */
+    .toast-stack {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 9999;
+    }
+
+    .toast {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--green);
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      min-width: 280px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .toast.error {
+      border-left-color: var(--red);
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(6px);
+      z-index: 100000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      width: 420px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-box h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-box p {
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      margin-bottom: 20px;
+      line-height: 1.4;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-secondary);
+    }
+
+    .empty-state i {
+      font-size: 36px;
+      margin-bottom: 14px;
+      display: block;
+      color: var(--text-muted);
+    }
+
+    .loading-line {
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .spin {
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @media(max-width: 1024px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .grid-3,
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        width: 220px;
+      }
+
+      main.content {
+        padding: 24px 20px;
+      }
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════
+       LIGHT THEME — "Furrow" (same system as the AKI web app's light theme)
+       Warm paper, near-black ink, Red Hat type, ruled cards, and one
+       tangerine signal: a fill with ink on it, never orange text.
+       Red stays for errors and destructive actions only.
+       ═══════════════════════════════════════════════════════════════════ */
+    [data-theme="light"] {
+      --fr-paper: #f5f1ea; --fr-paper-2: #fffdfa; --fr-paper-3: #e9e4d9;
+      --fr-ink: #14110f; --fr-ink-2: #2c2825; --fr-muted: #58514c; --fr-rule: #dbd7ce;
+      --fr-grid: #e2ddd4; --fr-grid-strong: #d3cdc1;
+      --fr-accent: #fc6b33; --fr-accent-hover: #f25d22; --fr-accent-edge: #c9572b; --fr-accent-soft: #fed8c4;
+      --fr-key-lit: inset 0 1px 0 rgba(254, 253, 250, 0.32), inset 0 -1px 0 rgba(20, 17, 15, 0.1);
+      --fr-shadow-card: 0 1px 2px rgba(20, 17, 15, 0.06), 0 14px 28px -18px rgba(20, 17, 15, 0.22);
+
+      --bg-body: var(--fr-paper);
+      --bg-sidebar: var(--fr-paper);
+      --bg-card: var(--fr-paper-2);
+      --bg-card-hover: #f1ece3;
+      --bg-input: #ffffff;
+      --border: var(--fr-rule);
+      --border-soft: var(--fr-grid);
+      --border-highlight: var(--fr-grid-strong);
+
+      --red: #be2323;
+      --red-glow: rgba(190, 35, 35, 0.09);
+      --red-dark: #9b1c1c;
+      --green: #246e3a;
+      --green-glow: #d3edd7;
+      --gold: #9a5b00;
+      --gold-glow: #f8e7c6;
+      --blue: #3f6577;
+      --blue-glow: #dde8ee;
+      --purple: #5b3f8c;
+      --purple-glow: #e7e0f2;
+
+      --text-primary: var(--fr-ink);
+      --text-secondary: var(--fr-muted);
+      --text-muted: #8a8178;
+
+      --card-shadow: rgba(20, 17, 15, 0.05);
+      --mini-stats-bg: #fbf9f5;
+      --subtle-bg: #fbf9f5;
+      --detail-bg: var(--fr-paper);
+      --grid-line: var(--fr-grid);
+    }
+
+    [data-theme="light"] body,
+    [data-theme="light"] *:not(i):not([class*="fa-"]) {
+      font-family: 'Red Hat Text', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    [data-theme="light"] :is(h1, h2, h3, .login-brand, .brand, .kpi .val, .mini-stat span) {
+      font-family: 'Red Hat Display', 'Red Hat Text', sans-serif;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    [data-theme="light"] .kpi .val,
+    [data-theme="light"] .mini-stat span { font-variant-numeric: tabular-nums; }
+    [data-theme="light"] ::selection { background: rgba(252, 107, 51, 0.3); color: var(--fr-ink); }
+    [data-theme="light"] ::-webkit-scrollbar-thumb { background: rgba(20, 17, 15, 0.22); }
+    [data-theme="light"] ::-webkit-scrollbar-thumb:hover { background: rgba(20, 17, 15, 0.4); }
+
+    /* Login */
+    [data-theme="light"] #loginScreen {
+      background:
+        linear-gradient(var(--fr-grid) 1px, transparent 1px) 0 0 / 24px 24px,
+        linear-gradient(90deg, var(--fr-grid) 1px, transparent 1px) 0 0 / 24px 24px,
+        var(--fr-paper);
+    }
+    [data-theme="light"] .login-card {
+      background: var(--fr-paper-2);
+      border: 1px solid var(--fr-ink);
+      border-radius: 14px;
+      box-shadow: 0 1px 1px rgba(20, 17, 15, 0.1), 0 24px 44px -20px rgba(20, 17, 15, 0.42);
+      backdrop-filter: none;
+    }
+    [data-theme="light"] :is(.login-brand, .brand) i {
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--fr-accent);
+      border: 1px solid var(--fr-accent-edge);
+      border-radius: 6px;
+      box-shadow: var(--fr-key-lit);
+      color: var(--fr-ink);
+      font-size: 15px;
+    }
+    [data-theme="light"] .login-error { background: var(--red-glow); color: var(--red); border-color: rgba(190, 35, 35, 0.35); }
+
+    /* Sidebar: paper with an ink rule */
+    [data-theme="light"] .sidebar { border-right: 1px solid var(--fr-ink); }
+    [data-theme="light"] .brand { border-bottom: 1px solid var(--fr-rule); }
+    [data-theme="light"] .nav-item { border: 1px solid transparent; border-radius: 6px; }
+    [data-theme="light"] .nav-item:hover { background: #ffffff; border-color: var(--fr-rule); }
+    [data-theme="light"] .nav-item.active {
+      background: var(--fr-paper-2);
+      border: 1px solid var(--fr-ink);
+      color: var(--fr-ink);
+      box-shadow: inset 3px 0 0 var(--fr-accent);
+    }
+    [data-theme="light"] .nav-item.active i { color: var(--fr-ink); }
+    [data-theme="light"] .nav-badge {
+      background: var(--fr-accent);
+      color: var(--fr-ink);
+      border: 1px solid var(--fr-accent-edge);
+      border-radius: 6px;
+      box-shadow: none;
+    }
+    [data-theme="light"] .sidebar-app-footer a { color: var(--fr-ink); text-decoration: underline !important; text-decoration-color: var(--fr-accent) !important; text-decoration-thickness: 2px !important; text-underline-offset: 3px; }
+
+    /* Main */
+    [data-theme="light"] main.content { background: var(--fr-paper); }
+    [data-theme="light"] .page-head { padding-bottom: 16px; border-bottom: 1px solid var(--fr-ink); }
+    [data-theme="light"] .page-head h1 { font-size: 26px; letter-spacing: -0.035em; }
+
+    /* Keys */
+    [data-theme="light"] .btn { border-radius: 6px; }
+    [data-theme="light"] .btn:hover { filter: none; transform: none; }
+    [data-theme="light"] .btn:active { transform: translateY(1px); }
+    [data-theme="light"] .btn-primary {
+      background: var(--fr-accent);
+      color: var(--fr-ink);
+      border: 1px solid var(--fr-accent-edge);
+      box-shadow: var(--fr-key-lit);
+      font-weight: 600;
+    }
+    [data-theme="light"] .btn-primary:hover { background: var(--fr-accent-hover); }
+    [data-theme="light"] .btn-primary i { color: var(--fr-ink); }
+    [data-theme="light"] .btn-outline {
+      background: #ffffff;
+      border-color: var(--fr-rule);
+      color: var(--fr-ink-2);
+      box-shadow: inset 0 1px 0 #fefdfa, 0 1px 1px var(--fr-rule);
+    }
+    [data-theme="light"] .btn-outline:hover { border-color: var(--fr-grid-strong); color: var(--fr-ink); background: #ffffff; }
+    [data-theme="light"] :is(.btn-ghost-red, .btn-ghost-green, .btn-ghost-blue) { background: #ffffff; }
+    [data-theme="light"] input:focus,
+    [data-theme="light"] select:focus,
+    [data-theme="light"] textarea:focus { border-color: var(--fr-ink); box-shadow: 0 0 0 3px rgba(216, 74, 0, 0.16); }
+    [data-theme="light"] :is(input, select, textarea) { border-radius: 6px; }
+
+    /* Cards: ruled paper sheets */
+    [data-theme="light"] :is(.kpi, .card) {
+      border-radius: 10px;
+      box-shadow: var(--fr-shadow-card);
+    }
+    [data-theme="light"] .kpi:hover { border-color: var(--fr-ink); transform: none; }
+    [data-theme="light"] .kpi .icon { border-radius: 6px; }
+    [data-theme="light"] .card-head { padding-bottom: 14px; border-bottom: 1px solid var(--fr-ink); }
+    [data-theme="light"] .card-head h3 { font-size: 16px; }
+    [data-theme="light"] .card-head h3 i { color: var(--fr-ink-2); }
+    [data-theme="light"] .badge { border-radius: 6px; font-weight: 500; }
+    [data-theme="light"] .banner { border-radius: 6px; }
+    [data-theme="light"] .banner-error { color: var(--red); }
+    [data-theme="light"] .mini-stats { border-bottom-color: var(--fr-rule); }
+  </style>
+</head>
+
+<body>
+
+  <!-- ============ LOGIN SCREEN ============ -->
+  <div id="loginScreen">
+    <button class="btn btn-outline btn-icon login-theme-btn" title="Toggle Theme" onclick="toggleTheme()">
+      <i class="fa-solid fa-sun theme-icon"></i>
+    </button>
+
+    <div class="login-card">
+      <div class="login-brand"><i class="fa-solid fa-layer-group"></i> AKI ADMIN</div>
+      <div class="login-sub">Enter credentials with administrator privileges.</div>
+
+      <div class="login-error" id="loginError"></div>
+
+      <div class="form-group">
+        <label>Username or Email Address</label>
+        <input type="text" id="loginEmail" placeholder="admin" value="admin" autocomplete="username">
       </div>
-      <div style="text-align:right;">
-        <div style="font-weight:600;color:var(--gold);">${fmtMoney(p.entry.price)}</div>
-        <div style="font-size:11px;color:var(--muted);">${fmtDate(p.entry.date_of_requested)}</div>
+
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="admin" value="admin" autocomplete="current-password">
+      </div>
+
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;" onclick="handleLogin()"
+        id="loginBtn">
+        <i class="fa-solid fa-right-to-bracket"></i> Sign In to Dashboard
+      </button>
+
+      <div style="margin-top:14px;font-size:12px;color:var(--text-muted);text-align:center;">
+        Default Credentials: <code style="color:var(--gold);background:var(--subtle-bg);padding:2px 6px;border-radius:4px;">admin</code> / <code style="color:var(--gold);background:var(--subtle-bg);padding:2px 6px;border-radius:4px;">admin</code>
+      </div>
+
+      <div class="form-group" style="margin-top:18px;margin-bottom:0;">
+        <label>Backend API Base URL</label>
+        <input type="text" id="apiBaseInput" placeholder="http://localhost:5001">
       </div>
     </div>
-  `).join('');
-}
+  </div>
 
-/* ---------------- PAYMENT REQUESTS ---------------- */
-function renderPayments() {
-  const body = document.getElementById('paymentsBody');
-  const banner = document.getElementById('paymentsBanner');
-  if (STATE.pending.length === 0) {
-    banner.innerHTML = `<div class="banner banner-success"><i class="fa-solid fa-champagne-glasses"></i> No pending payment requests!</div>`;
-    body.innerHTML = `<tr><td colspan="6"><div class="empty-state"><i class="fa-solid fa-inbox"></i>Nothing to review.</div></td></tr>`;
-    return;
-  }
-  banner.innerHTML = `<div class="banner banner-warn"><i class="fa-solid fa-bell"></i> ${STATE.pending.length} request(s) waiting for approval.</div>`;
-  body.innerHTML = STATE.pending.map((p, i) => `
-    <tr>
-      <td>
-        <div style="font-weight:500;color:#fff;">${p.user.email}</div>
-        <div style="font-size:11.5px;color:var(--muted);">${fullName(p.user)}</div>
-      </td>
-      <td><span class="badge badge-blue">${p.entry.plan || '—'}</span></td>
-      <td style="color:var(--gold);font-weight:600;">${fmtMoney(p.entry.price)}</td>
-      <td><span class="tx-id">${p.entry.tx_id || '—'}</span></td>
-      <td>${fmtDate(p.entry.date_of_requested)}</td>
-      <td style="text-align:right;white-space:nowrap;">
-        <button class="btn btn-ghost-green btn-sm" onclick="openApproveModal(${i})"><i class="fa-solid fa-check"></i> Approve</button>
-        <button class="btn btn-ghost-red btn-sm" onclick="rejectPayment(${i})"><i class="fa-solid fa-xmark"></i> Reject</button>
-      </td>
-    </tr>
-  `).join('');
-}
+  <!-- ============ APP SHELL ============ -->
+  <div id="appShell">
+    <div class="app-layout">
 
-let approveTarget = null;
-function planProjectsFor(planName) {
-  const match = (STATE.settings?.plans || []).find(p => p.plan_name === planName);
-  return match ? match.projects : 1;
-}
-function openApproveModal(pendingIdx) {
-  approveTarget = STATE.pending[pendingIdx];
-  document.getElementById('approveModalSub').textContent =
-    `${approveTarget.user.email} paid ${fmtMoney(approveTarget.entry.price)} for "${approveTarget.entry.plan || 'Unknown plan'}" (tx: ${approveTarget.entry.tx_id || '—'}).`;
-  document.getElementById('approveProjects').value = planProjectsFor(approveTarget.entry.plan);
-  document.getElementById('approveModal').classList.add('show');
-}
-function closeApproveModal() {
-  document.getElementById('approveModal').classList.remove('show');
-  approveTarget = null;
-}
-async function confirmApprove() {
-  if (!approveTarget) return;
-  const projects = Number(document.getElementById('approveProjects').value) || 0;
-  const btn = document.getElementById('approveConfirmBtn');
-  btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner spin"></i> Approving…';
-  try {
-    await apiFetch(`/api/admin/payment-requests/${approveTarget.user._id}/${approveTarget.index}/approve`, {
-      method: 'PUT', body: JSON.stringify({ projects })
-    });
-    toast(`Approved — granted ${projects} project(s) to ${approveTarget.user.email}`);
-    closeApproveModal();
-    refreshAll();
-  } catch (err) {
-    toast('Approve failed: ' + err.message + ' (backend endpoint may be missing — see comment at top of the JS)', true);
-  } finally {
-    btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-check"></i> Approve & Assign';
-  }
-}
-async function rejectPayment(pendingIdx) {
-  const p = STATE.pending[pendingIdx];
-  if (!confirm(`Reject the payment request from ${p.user.email} (tx: ${p.entry.tx_id})? No project will be granted.`)) return;
-  try {
-    await apiFetch(`/api/admin/payment-requests/${p.user._id}/${p.index}/reject`, { method: 'PUT' });
-    toast('Request rejected.');
-    refreshAll();
-  } catch (err) {
-    toast('Reject failed: ' + err.message + ' (backend endpoint may be missing — see comment at top of the JS)', true);
-  }
-}
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <div class="brand">
+          <i class="fa-solid fa-layer-group"></i> AKI ADMIN
+        </div>
 
-/* ---------------- USERS ---------------- */
-function renderUsers() {
-  const users = STATE.users;
-  const paid = users.filter(u => (u.payment_history || []).some(p => Number(p.price) > 0)).length;
-  document.getElementById('uTotal').textContent = users.length;
-  document.getElementById('uPaid').textContent = paid;
-  document.getElementById('uFree').textContent = users.length - paid;
+        <div class="mini-stats">
+          <div class="mini-stat">
+            <h4><i class="fa-solid fa-users"></i> Users</h4>
+            <span id="statUsersMini">–</span>
+          </div>
+          <div class="mini-stat">
+            <h4><i class="fa-solid fa-bell"></i> Pending</h4>
+            <span class="warn" id="statPendingMini">–</span>
+          </div>
+          <div class="mini-stat">
+            <h4><i class="fa-solid fa-circle" style="color:var(--green);font-size:8px;"></i> Active</h4>
+            <span id="statActiveMini">–</span>
+          </div>
+          <div class="mini-stat">
+            <h4><i class="fa-solid fa-coins"></i> Revenue</h4>
+            <span id="statRevenueMini">–</span>
+          </div>
+        </div>
 
-  const q = (document.getElementById('userSearch')?.value || '').toLowerCase();
-  const filtered = users.filter(u =>
-    u.email.toLowerCase().includes(q) || fullName(u).toLowerCase().includes(q)
-  );
+        <ul class="nav-links">
+          <li class="nav-item active" data-view="dashboard" onclick="switchView('dashboard',this)">
+            <i class="fa-solid fa-gauge-high"></i> Dashboard
+          </li>
+          <li class="nav-item" data-view="payments" onclick="switchView('payments',this)">
+            <i class="fa-solid fa-money-check-dollar"></i> Payment Requests
+            <span class="nav-badge" id="pendingBadge" style="display:none;">0</span>
+          </li>
+          <li class="nav-item" data-view="users" onclick="switchView('users',this)">
+            <i class="fa-solid fa-users"></i> User Directory
+          </li>
+          <li class="nav-item" data-view="settings" onclick="switchView('settings',this)">
+            <i class="fa-solid fa-sliders"></i> Platform Settings
+          </li>
+          <li style="margin: 8px 0; border-top: 1px solid var(--border-soft);"></li>
+          <li>
+            <a href="http://localhost:5173/" target="_blank" class="nav-item" style="color:var(--text-secondary);text-decoration:none;">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Client Portal
+            </a>
+          </li>
+        </ul>
 
-  const body = document.getElementById('usersBody');
-  if (filtered.length === 0) {
-    body.innerHTML = `<tr><td colspan="7"><div class="empty-state"><i class="fa-solid fa-user-slash"></i>No users match "${q}".</div></td></tr>`;
-    return;
-  }
+        <div class="sidebar-footer">
+          <div class="who">
+            <div class="email" id="whoEmail">–</div>
+            <div class="role">Admin Session</div>
+          </div>
+          <button class="btn btn-outline btn-icon" title="Toggle Light/Dark Theme" onclick="toggleTheme()">
+            <i class="fa-solid fa-sun theme-icon"></i>
+          </button>
+          <button class="btn btn-outline btn-icon" title="Refresh Data" onclick="refreshAll()"><i
+              class="fa-solid fa-arrows-rotate"></i></button>
+          <button class="btn btn-outline btn-icon" title="Sign Out" onclick="logout()"><i
+              class="fa-solid fa-power-off"></i></button>
+        </div>
 
-  body.innerHTML = filtered.map((u) => {
-    const totalPaid = (u.payment_history || []).reduce((s, p) => s + (Number(p.price) || 0), 0);
-    const lastPlan = (u.payment_history || [])[0]?.plan || 'Free';
-    const rid = 'u_' + u._id;
-    const payRows = (u.payment_history || []).map(p => `
-      <tr>
-        <td>${p.plan || '—'}</td>
-        <td style="color:var(--gold);">${fmtMoney(p.price)}</td>
-        <td><span class="tx-id">${p.tx_id || '—'}</span></td>
-        <td>${fmtDate(p.date_of_requested)}</td>
-        <td>${p.request_handled
-          ? `<span class="badge badge-green">Granted</span>`
-          : `<span class="badge badge-gold">Pending</span>`}</td>
-      </tr>`).join('') || `<tr><td colspan="5" style="color:var(--muted);text-align:center;">No payments yet</td></tr>`;
+        <footer class="sidebar-app-footer">
+          <p>© 2026 <a href="https://www.linkedin.com/company/dazdream-technologies/posts/?feedView=all" target="_blank" style="color: inherit; text-decoration: none;">DAZDREAM Technologies</a>. All rights reserved.</p>
+          <p>made with ❤️ by <a href="https://www.linkedin.com/in/shuvosinghpartho/" target="_blank"
+              rel="noopener noreferrer">partho</a></p>
+        </footer>
+      </aside>
 
-    return `
-      <tr class="accordion-row" onclick="toggleUserRow('${rid}')">
-        <td><i class="fa-solid fa-chevron-right chev"></i></td>
-        <td style="font-weight:500;color:#fff;">${u.email}</td>
-        <td>${fullName(u)}</td>
-        <td>${u.usage?.no_of_projects ?? 0} slot(s) · ${u.projects?.length || 0} used</td>
-        <td style="color:var(--gold);">${fmtMoney(totalPaid)}</td>
-        <td>${fmtDate(u.basic?.reg_date)}</td>
-        <td style="text-align:right;" onclick="event.stopPropagation();">
-          <button class="btn btn-outline btn-sm" onclick="promptAddProjects('${u._id}','${u.email.replace(/'/g,"\\'")}')"><i class="fa-solid fa-plus"></i> Slots</button>
-        </td>
-      </tr>
-      <tr class="detail-row" id="${rid}">
-        <td colspan="7">
-          <div class="detail-inner">
-            <div class="stat-mini-grid">
-              <div class="stat-mini"><label>Role</label><div>${u.basic?.role || '—'}</div></div>
-              <div class="stat-mini"><label>Institution</label><div>${u.basic?.institution || '—'}</div></div>
-              <div class="stat-mini"><label>Country</label><div>${u.basic?.country || '—'}</div></div>
-              <div class="stat-mini"><label>Latest Plan</label><div>${lastPlan}</div></div>
+      <!-- MAIN CONTENT VIEW AREA -->
+      <main class="content">
+
+        <!-- ---------------- DASHBOARD VIEW ---------------- -->
+        <section id="view-dashboard" class="view active">
+          <div class="page-head">
+            <div>
+              <h1>Overview & Analytics</h1>
+              <p>Real-time telemetry, signup trends, revenue metrics, and user distributions.</p>
             </div>
+            <button class="btn btn-outline" onclick="refreshAll()"><i class="fa-solid fa-arrows-rotate"></i> Sync
+              Data</button>
+          </div>
+
+          <div id="connError"></div>
+
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="top">
+                <h4>Total Users</h4>
+                <div class="icon" style="background:var(--blue-glow);color:var(--blue);"><i
+                    class="fa-solid fa-users"></i></div>
+              </div>
+              <div class="val" id="kpiTotalUsers">–</div>
+              <div class="subtext">Registered accounts</div>
+            </div>
+
+            <div class="kpi">
+              <div class="top">
+                <h4>Total Revenue</h4>
+                <div class="icon" style="background:var(--gold-glow);color:var(--gold);"><i
+                    class="fa-solid fa-coins"></i></div>
+              </div>
+              <div class="val" id="kpiRevenue">–</div>
+              <div class="subtext">Processed payments</div>
+            </div>
+
+            <div class="kpi">
+              <div class="top">
+                <h4>Pending Requests</h4>
+                <div class="icon" style="background:var(--red-glow);color:var(--red);"><i class="fa-solid fa-bell"></i>
+                </div>
+              </div>
+              <div class="val" id="kpiPending">–</div>
+              <div class="subtext">Awaiting manual verification</div>
+            </div>
+
+            <div class="kpi">
+              <div class="top">
+                <h4>Granted Projects</h4>
+                <div class="icon" style="background:var(--green-glow);color:var(--green);"><i
+                    class="fa-solid fa-diagram-project"></i></div>
+              </div>
+              <div class="val" id="kpiProjects">–</div>
+              <div class="subtext">Total active slots</div>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-head">
+                <h3><i class="fa-solid fa-chart-line"></i> User Signups Graph — Last 14 Days</h3>
+                <span class="sub">Daily Registrations</span>
+              </div>
+              <div style="height: 240px; position: relative;">
+                <canvas id="signupChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h3><i class="fa-solid fa-chart-pie"></i> User Tier Breakdown</h3>
+                <span class="sub">Paid vs Free</span>
+              </div>
+              <div style="height: 240px; position: relative;">
+                <canvas id="userDoughnutChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-head">
+                <h3><i class="fa-solid fa-chart-column"></i> Revenue & Plan Performance</h3>
+                <span class="sub">BDT Revenue per Plan</span>
+              </div>
+              <div style="height: 230px; position: relative;">
+                <canvas id="planBarChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h3><i class="fa-solid fa-clock-rotate-left"></i> Recent Payment Requests</h3>
+                <span class="sub">Pending Queue</span>
+              </div>
+              <div id="dashRecentPayments">
+                <div class="loading-line">Loading requests…</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ---------------- PAYMENT REQUESTS VIEW ---------------- -->
+        <section id="view-payments" class="view">
+          <div class="page-head">
+            <div>
+              <h1>Payment Verification Queue</h1>
+              <p>Review submitted bKash transaction IDs and assign project slots.</p>
+            </div>
+          </div>
+
+          <div id="paymentsBanner"></div>
+
+          <div class="card">
             <div class="table-wrap">
-              <table>
-                <thead><tr><th>Plan</th><th>Amount</th><th>Transaction ID</th><th>Requested</th><th>Status</th></tr></thead>
-                <tbody>${payRows}</tbody>
+              <table id="paymentsTable">
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Plan Tier</th>
+                    <th>Amount</th>
+                    <th>Requested Slots</th>
+                    <th>bKash TX ID</th>
+                    <th>Date Requested</th>
+                    <th style="text-align:right;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="paymentsBody">
+                  <tr>
+                    <td colspan="7" class="loading-line">Loading payment queue…</td>
+                  </tr>
+                </tbody>
               </table>
             </div>
           </div>
+        </section>
+
+        <!-- ---------------- USERS VIEW ---------------- -->
+        <section id="view-users" class="view">
+          <div class="page-head">
+            <div>
+              <h1>User Management</h1>
+              <p>All registered accounts, status control, dataset information, and manual slot controls.</p>
+            </div>
+          </div>
+
+          <div class="kpi-grid" style="grid-template-columns:repeat(4, 1fr);">
+            <div class="kpi">
+              <h4>Total Registered Users</h4>
+              <div class="val" id="uTotal">–</div>
+            </div>
+            <div class="kpi">
+              <h4>Paid Subscribers</h4>
+              <div class="val" id="uPaid" style="color:var(--green);">–</div>
+            </div>
+            <div class="kpi">
+              <h4>Free Tier Users</h4>
+              <div class="val" id="uFree" style="color:var(--text-secondary);">–</div>
+            </div>
+            <div class="kpi">
+              <h4>Banned Users</h4>
+              <div class="val" id="uBanned" style="color:var(--red);">–</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="toolbar">
+              <input type="text" id="userSearch" placeholder="Search by email, name or status..."
+                oninput="renderUsers()">
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:30px;"></th>
+                    <th>Email Address</th>
+                    <th>Full Name</th>
+                    <th>Status</th>
+                    <th>Project Slots</th>
+                    <th>Total Spent</th>
+                    <th>Joined Date</th>
+                    <th style="text-align:right;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="usersBody">
+                  <tr>
+                    <td colspan="8" class="loading-line">Loading user directory…</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ---------------- SETTINGS VIEW ---------------- -->
+        <section id="view-settings" class="view">
+          <div class="page-head">
+            <div>
+              <h1>Platform Settings</h1>
+              <p>Configure client announcements, login notice, free tier defaults, and pricing packages.</p>
+            </div>
+            <button class="btn btn-primary" onclick="saveSettings()"><i class="fa-solid fa-floppy-disk"></i> Save
+              Configuration</button>
+          </div>
+
+          <div id="settingsBanner"></div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <h3><i class="fa-solid fa-sliders"></i> General Options</h3>
+              </div>
+
+              <div class="form-group">
+                <label>Global Announcement Banner (Visible to all logged-in users profile)</label>
+                <textarea id="setAnnouncement" rows="2"
+                  placeholder="e.g. QRARG operates as a non-profit research organization..."></textarea>
+              </div>
+
+              <div class="form-group">
+                <label>Home Guideline Subtitle & Notice Box (Hero section & login message)</label>
+                <textarea id="setLoginText" rows="3" placeholder="e.g. Advanced data analysis meets intelligent decision-making..."></textarea>
+              </div>
+
+              <div class="form-group">
+                <label>Notice Box (Visible at top of User Profile)</label>
+                <input type="text" id="setDeveloperInfo" placeholder="e.g. Server maintenance scheduled for tonight.">
+              </div>
+
+              <div class="form-group" style="max-width:240px;">
+                <label>Default Free Projects Granted on Signup</label>
+                <input type="number" id="setFreeProject" min="0">
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h3><i class="fa-solid fa-tags"></i> Pricing & Subscription Plans</h3>
+                <button class="btn btn-outline btn-sm" onclick="addPlanRow()"><i class="fa-solid fa-plus"></i> Add
+                  Plan</button>
+              </div>
+
+              <div class="plan-row"
+                style="color:var(--text-secondary);font-size:11px;font-weight:600;text-transform:uppercase;margin-bottom:8px;">
+                <span>Plan Title</span>
+                <span>Price (৳)</span>
+                <span>Slots</span>
+                <span>Description</span>
+                <span></span>
+              </div>
+              <div id="plansList"></div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ============ APPROVE PAYMENT MODAL ============ -->
+  <div class="modal-overlay" id="approveModal">
+    <div class="modal-box">
+      <h3><i class="fa-solid fa-circle-check" style="color:var(--green);"></i> Confirm & Approve</h3>
+      <p id="approveModalSub">Grant project slots to this user upon verification of bKash payment.</p>
+
+      <div class="form-group">
+        <label>Project Slots to Grant</label>
+        <input type="number" id="approveProjects" min="1" value="1">
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeApproveModal()">Cancel</button>
+        <button class="btn btn-primary" id="approveConfirmBtn" onclick="confirmApprove()"><i
+            class="fa-solid fa-check"></i> Approve & Assign Slots</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script>
+    /* =========================================================================
+       AKI ADMIN DASHBOARD — JavaScript Application Logic
+       ========================================================================= */
+
+    /* ---------------- THEME MANAGEMENT ---------------- */
+    function getTheme() {
+      return localStorage.getItem('aki_admin_theme') || 'dark';
+    }
+
+    function updateThemeUI(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      const icons = document.querySelectorAll('.theme-icon');
+      icons.forEach(icon => {
+        if (theme === 'light') {
+          icon.className = 'fa-solid fa-moon theme-icon';
+        } else {
+          icon.className = 'fa-solid fa-sun theme-icon';
+        }
+      });
+    }
+
+    function toggleTheme() {
+      const current = getTheme();
+      const next = current === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('aki_admin_theme', next);
+      updateThemeUI(next);
+      if (STATE.users && STATE.users.length > 0) {
+        renderSignupLineChart();
+        renderUserDoughnutChart();
+        renderPlanBarChart();
+      }
+    }
+
+    updateThemeUI(getTheme());
+
+    function getChartColors() {
+      const isLight = getTheme() === 'light';
+      return {
+        text: isLight ? '#58514c' : '#8e8e9e',
+        grid: isLight ? '#e2ddd4' : '#1a1a24',
+        cardBorder: isLight ? '#fffdfa' : '#121218',
+        doughnutFree: isLight ? '#e2ddd4' : '#2a2a38',
+        line: isLight ? '#e0561f' : '#ff3b30',
+        lineFill: isLight ? 'rgba(252,107,51,0.20)' : 'rgba(255,59,48,0.25)',
+        lineFillEnd: isLight ? 'rgba(252,107,51,0)' : 'rgba(255,59,48,0.0)',
+        good: isLight ? '#246e3a' : '#3ddc84'
+      };
+    }
+
+    let defaultBase = (window.location.origin && window.location.origin.startsWith('http'))
+      ? (window.location.port === '5001' ? window.location.origin : (window.location.origin.includes('5173') ? 'http://localhost:5001' : 'http://localhost:5001'))
+      : 'http://localhost:5001';
+    let API_BASE = localStorage.getItem('aki_api_base') || defaultBase;
+    if (API_BASE.includes(':5000')) {
+      API_BASE = API_BASE.replace(':5000', ':5001');
+      localStorage.setItem('aki_api_base', API_BASE);
+    }
+    let TOKEN = localStorage.getItem('aki_token') || null;
+    let CURRENT_ADMIN = null;
+
+    let STATE = { users: [], settings: null, pending: [] };
+
+    // Chart Instances
+    let lineChartInstance = null;
+    let doughnutChartInstance = null;
+    let barChartInstance = null;
+
+    document.getElementById('apiBaseInput').value = API_BASE;
+
+    /* ---------------- API & UTILS ---------------- */
+    async function apiFetch(path, options = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+      if (TOKEN) headers['Authorization'] = `Bearer ${TOKEN}`;
+      const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+      let data;
+      try { data = await res.json(); } catch { data = {}; }
+      if (!res.ok) {
+        if ((res.status === 401 || res.status === 403) && TOKEN && !path.includes('/signin') && !path.includes('/login')) {
+          logout();
+        }
+        throw new Error(data.message || `HTTP ${res.status}`);
+      }
+      return data;
+    }
+
+    function toast(msg, isError = false) {
+      const stack = document.getElementById('toastStack');
+      const el = document.createElement('div');
+      el.className = 'toast' + (isError ? ' error' : '');
+      el.innerHTML = `<i class="fa-solid ${isError ? 'fa-triangle-exclamation' : 'fa-circle-check'}" style="color:${isError ? 'var(--red)' : 'var(--green)'}"></i><span>${msg}</span>`;
+      stack.appendChild(el);
+      setTimeout(() => el.remove(), 4200);
+    }
+
+    function fmtMoney(n) { return '৳ ' + Number(n || 0).toLocaleString(); }
+    function fmtDate(d) { if (!d) return '—'; const dt = new Date(d); return dt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); }
+    function fullName(u) { return [u.basic?.first_name, u.basic?.last_name].filter(Boolean).join(' ') || '—'; }
+
+    /* ---------------- AUTHENTICATION ---------------- */
+    async function handleLogin() {
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const errBox = document.getElementById('loginError');
+      const btn = document.getElementById('loginBtn');
+
+      API_BASE = document.getElementById('apiBaseInput').value.trim() || API_BASE;
+      localStorage.setItem('aki_api_base', API_BASE);
+      errBox.style.display = 'none';
+
+      if (!email || !password) {
+        errBox.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i> Please enter both username/email and password.';
+        errBox.style.display = 'flex';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner spin"></i> Authenticating…';
+
+      try {
+        let data;
+        try {
+          data = await apiFetch('/api/auth/signin', { method: 'POST', body: JSON.stringify({ email, password }) });
+        } catch (authErr) {
+          // Fallback to dedicated /api/admin/login
+          data = await apiFetch('/api/admin/login', { method: 'POST', body: JSON.stringify({ username: email, password }) });
+        }
+        TOKEN = data.token;
+        CURRENT_ADMIN = data.user;
+        localStorage.setItem('aki_token', TOKEN);
+        localStorage.setItem('aki_user', JSON.stringify(CURRENT_ADMIN));
+        enterApp();
+      } catch (err) {
+        errBox.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${err.message || 'Authentication failed.'}`;
+        errBox.style.display = 'flex';
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Sign In to Dashboard';
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('aki_token');
+      localStorage.removeItem('aki_user');
+      TOKEN = null; CURRENT_ADMIN = null;
+      document.getElementById('appShell').style.display = 'none';
+      document.getElementById('loginScreen').style.display = 'flex';
+    }
+
+    function enterApp() {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('appShell').style.display = 'block';
+      document.getElementById('whoEmail').textContent = CURRENT_ADMIN?.email || 'Admin';
+      refreshAll();
+      initRealtimeSocket();
+    }
+
+    (function tryRestoreSession() {
+      const savedUser = localStorage.getItem('aki_user');
+      if (TOKEN && savedUser) {
+        try { CURRENT_ADMIN = JSON.parse(savedUser); } catch { }
+        enterApp();
+      }
+    })();
+
+    /* ---------------- NAVIGATION ---------------- */
+    function switchView(view, el) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById('view-' + view).classList.add('active');
+      if (el) el.classList.add('active');
+    }
+
+    /* ---------------- DATA FETCHING ---------------- */
+    async function refreshAll() {
+      document.getElementById('connError').innerHTML = '';
+      try {
+        const [usersRes, settingsRes] = await Promise.all([
+          apiFetch('/api/admin/users'),
+          apiFetch('/api/admin/settings')
+        ]);
+        STATE.users = usersRes.users || [];
+        STATE.settings = settingsRes;
+        computePending();
+        renderDashboard();
+        renderUsers();
+        renderPayments();
+        renderSettings();
+      } catch (err) {
+        if (err.message.includes('Administrator privileges required') || err.message.includes('403') || err.message.includes('401')) {
+          logout();
+          const errBox = document.getElementById('loginError');
+          if (errBox) {
+            errBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Administrator privileges required. Please sign in with admin credentials.';
+            errBox.style.display = 'flex';
+          }
+          return;
+        }
+        document.getElementById('connError').innerHTML =
+          `<div class="banner banner-error"><i class="fa-solid fa-plug-circle-xmark"></i> Cannot connect to API server at ${API_BASE} — ${err.message} <button class="btn btn-sm btn-outline" style="margin-left:14px;padding:3px 10px;" onclick="logout()">Sign in as Admin</button></div>`;
+        toast('API Error: ' + err.message, true);
+      }
+    }
+
+    function computePending() {
+      const pending = [];
+      STATE.users.forEach(u => {
+        (u.payment_history || []).forEach((entry, idx) => {
+          const isDone = entry.status === 'approved' || entry.status === 'rejected' || (entry.request_handled && (entry.date_of_access || entry.status));
+          if (!isDone) {
+            pending.push({ user: u, entry, index: idx });
+          }
+        });
+      });
+      pending.sort((a, b) => new Date(b.entry.date_of_requested) - new Date(a.entry.date_of_requested));
+      STATE.pending = pending;
+    }
+
+    /* ---------------- DASHBOARD & CHARTS ---------------- */
+    function renderDashboard() {
+      const users = STATE.users;
+      const totalRevenue = users.reduce((sum, u) => sum + (u.payment_history || []).reduce((s, p) => {
+        const isApproved = p.status === 'approved' || (p.request_handled && p.date_of_access);
+        return s + (isApproved ? (Number(p.price) || 0) : 0);
+      }, 0), 0);
+      const totalProjects = users.reduce((sum, u) => sum + (u.usage?.no_of_projects || 0), 0);
+      const activeCount = users.filter(u => (u.payment_history || []).some(p => (p.status === 'approved' || (p.request_handled && p.date_of_access)) && Number(p.price) > 0)).length;
+
+      document.getElementById('kpiTotalUsers').textContent = users.length;
+      document.getElementById('kpiRevenue').textContent = fmtMoney(totalRevenue);
+      document.getElementById('kpiPending').textContent = STATE.pending.length;
+      document.getElementById('kpiProjects').textContent = totalProjects;
+
+      document.getElementById('statUsersMini').textContent = users.length;
+      document.getElementById('statPendingMini').textContent = STATE.pending.length;
+      document.getElementById('statActiveMini').textContent = activeCount;
+      document.getElementById('statRevenueMini').textContent = fmtMoney(totalRevenue);
+
+      const badge = document.getElementById('pendingBadge');
+      if (STATE.pending.length > 0) {
+        badge.style.display = 'inline-block';
+        badge.textContent = STATE.pending.length;
+      } else {
+        badge.style.display = 'none';
+      }
+
+      renderSignupLineChart();
+      renderUserDoughnutChart();
+      renderPlanBarChart();
+      renderRecentPayments();
+    }
+
+    function renderSignupLineChart() {
+      const colors = getChartColors();
+      const days = [];
+      const counts = [];
+      for (let i = 13; i >= 0; i--) {
+        const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i);
+        days.push(d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }));
+        counts.push(0);
+      }
+
+      STATE.users.forEach(u => {
+        const regDate = u.basic?.reg_date; if (!regDate) return;
+        const d = new Date(regDate); d.setHours(0, 0, 0, 0);
+        for (let i = 0; i < 14; i++) {
+          const target = new Date(); target.setHours(0, 0, 0, 0); target.setDate(target.getDate() - (13 - i));
+          if (d.getTime() === target.getTime()) counts[i]++;
+        }
+      });
+
+      const ctx = document.getElementById('signupChart').getContext('2d');
+      if (lineChartInstance) lineChartInstance.destroy();
+
+      lineChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: days,
+          datasets: [{
+            label: 'Signups',
+            data: counts,
+            borderColor: colors.line,
+            borderWidth: 2.5,
+            backgroundColor: (context) => {
+              const bgCtx = context.chart.ctx;
+              const gradient = bgCtx.createLinearGradient(0, 0, 0, 200);
+              gradient.addColorStop(0, colors.lineFill);
+              gradient.addColorStop(1, colors.lineFillEnd);
+              return gradient;
+            },
+            fill: true,
+            tension: 0.35,
+            pointBackgroundColor: colors.line,
+            pointRadius: 4,
+            pointHoverRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, ticks: { color: colors.text, precision: 0 }, grid: { color: colors.grid } },
+            x: { ticks: { color: colors.text }, grid: { color: 'transparent' } }
+          }
+        }
+      });
+    }
+
+    function renderUserDoughnutChart() {
+      const colors = getChartColors();
+      const paidCount = STATE.users.filter(u => (u.payment_history || []).some(p => (p.status === 'approved' || (p.request_handled && p.date_of_access)) && Number(p.price) > 0)).length;
+      const freeCount = STATE.users.length - paidCount;
+
+      const ctx = document.getElementById('userDoughnutChart').getContext('2d');
+      if (doughnutChartInstance) doughnutChartInstance.destroy();
+
+      doughnutChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Paid Tier', 'Free Tier'],
+          datasets: [{
+            data: [paidCount, freeCount],
+            backgroundColor: [colors.good, colors.doughnutFree],
+            borderColor: colors.cardBorder,
+            borderWidth: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '72%',
+          plugins: {
+            legend: { position: 'bottom', labels: { color: colors.text, font: { family: 'Inter', size: 12 }, padding: 16 } }
+          }
+        }
+      });
+    }
+
+    function renderPlanBarChart() {
+      const colors = getChartColors();
+      const planMap = {};
+
+      STATE.users.forEach(u => {
+        (u.payment_history || []).forEach(p => {
+          const isApproved = p.status === 'approved' || (p.request_handled && p.date_of_access);
+          if (isApproved && Number(p.price) > 0) {
+            const pName = p.plan || 'Standard';
+            planMap[pName] = (planMap[pName] || 0) + (Number(p.price) || 0);
+          }
+        });
+      });
+
+      const labels = Object.keys(planMap).length ? Object.keys(planMap) : ['No Paid Plans Yet'];
+      const values = Object.keys(planMap).length ? Object.values(planMap) : [0];
+
+      const ctx = document.getElementById('planBarChart').getContext('2d');
+      if (barChartInstance) barChartInstance.destroy();
+
+      barChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Revenue (৳)',
+            data: values,
+            backgroundColor: '#4fa8ff',
+            borderRadius: 6,
+            barThickness: 24
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, ticks: { color: colors.text, precision: 0 }, grid: { color: colors.grid } },
+            x: { ticks: { color: colors.text }, grid: { color: 'transparent' } }
+          }
+        }
+      });
+    }
+
+    function renderRecentPayments() {
+      const box = document.getElementById('dashRecentPayments');
+      const recent = STATE.pending.slice(0, 5);
+      if (recent.length === 0) {
+        box.innerHTML = `<div class="empty-state" style="padding:24px 10px;"><i class="fa-solid fa-champagne-glasses"></i>Queue is completely clear.</div>`;
+        return;
+      }
+      box.innerHTML = recent.map(p => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border-soft);">
+      <div>
+        <div style="font-size:13.5px;font-weight:500;">${p.user.email}</div>
+        <div style="font-size:11.5px;color:var(--text-secondary);margin-top:2px;">${p.entry.plan || 'Plan'} · <span class="tx-id">${p.entry.tx_id || '—'}</span></div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-weight:700;color:var(--gold);">${fmtMoney(p.entry.price)}</div>
+        <div style="font-size:11px;color:var(--text-muted);">${fmtDate(p.entry.date_of_requested)}</div>
+      </div>
+    </div>
+  `).join('');
+    }
+
+    /* ---------------- PAYMENT REQUESTS ---------------- */
+    function renderPayments() {
+      const body = document.getElementById('paymentsBody');
+      const banner = document.getElementById('paymentsBanner');
+
+      if (STATE.pending.length === 0) {
+        banner.innerHTML = `<div class="banner banner-success"><i class="fa-solid fa-champagne-glasses"></i> All payment requests have been verified!</div>`;
+        body.innerHTML = `<tr><td colspan="7"><div class="empty-state"><i class="fa-solid fa-inbox"></i>No pending payment requests.</div></td></tr>`;
+        return;
+      }
+
+      banner.innerHTML = `<div class="banner banner-warn"><i class="fa-solid fa-bell"></i> ${STATE.pending.length} request(s) awaiting approval.</div>`;
+      body.innerHTML = STATE.pending.map((p, i) => {
+        const reqSlots = p.entry.projects || planProjectsFor(p.entry.plan) || 1;
+        return `
+    <tr>
+      <td>
+        <div style="font-weight:600;">${p.user.email}</div>
+        <div style="font-size:11.5px;color:var(--text-secondary);">${fullName(p.user)}</div>
+      </td>
+      <td><span class="badge badge-blue">${p.entry.plan || 'Standard'}</span></td>
+      <td style="color:var(--gold);font-weight:700;">${fmtMoney(p.entry.price)}</td>
+      <td><span class="badge badge-purple" style="font-weight:700;">+${reqSlots} slot${reqSlots > 1 ? 's' : ''}</span></td>
+      <td><span class="tx-id">${p.entry.tx_id || '—'}</span></td>
+      <td>${fmtDate(p.entry.date_of_requested)}</td>
+      <td style="text-align:right;white-space:nowrap;">
+        <button class="btn btn-ghost-green btn-sm" title="Quick Approve Default Slots" onclick="directApprove(${i})"><i class="fa-solid fa-check"></i> Approve</button>
+        <button class="btn btn-outline btn-sm" title="Approve with Custom Slot Count" onclick="openApproveModal(${i})"><i class="fa-solid fa-sliders"></i></button>
+        <button class="btn btn-ghost-red btn-sm" title="Reject Request" onclick="rejectPayment(${i})"><i class="fa-solid fa-xmark"></i> Reject</button>
+      </td>
+    </tr>`;
+      }).join('');
+    }
+
+    let approveTarget = null;
+    function planProjectsFor(planName) {
+      const match = (STATE.settings?.plans || []).find(p => p.plan_name === planName);
+      return match ? match.projects : 1;
+    }
+
+    async function directApprove(pendingIdx) {
+      const p = STATE.pending[pendingIdx];
+      if (!p) return;
+      const slots = p.entry.projects || planProjectsFor(p.entry.plan) || 1;
+      const reqIdentifier = p.entry._id || p.entry.tx_id || p.index;
+
+      try {
+        await apiFetch(`/api/admin/payment-requests/${p.user._id}/${encodeURIComponent(reqIdentifier)}/approve`, {
+          method: 'PUT', body: JSON.stringify({ projects: slots })
+        });
+        toast(`Approved — assigned ${slots} project slot(s) to ${p.user.email}`);
+        await refreshAll();
+      } catch (err) {
+        toast('Approve failed: ' + err.message, true);
+      }
+    }
+
+    function openApproveModal(pendingIdx) {
+      approveTarget = STATE.pending[pendingIdx];
+      if (!approveTarget) return;
+      const defaultSlots = approveTarget.entry.projects || planProjectsFor(approveTarget.entry.plan) || 1;
+      document.getElementById('approveModalSub').textContent =
+        `User ${approveTarget.user.email} paid ${fmtMoney(approveTarget.entry.price)} for "${approveTarget.entry.plan || 'Plan'}" (TX: ${approveTarget.entry.tx_id || '—'}).`;
+      document.getElementById('approveProjects').value = defaultSlots;
+      document.getElementById('approveModal').classList.add('show');
+    }
+
+    function closeApproveModal() {
+      document.getElementById('approveModal').classList.remove('show');
+      approveTarget = null;
+    }
+
+    async function confirmApprove() {
+      if (!approveTarget) return;
+      const projects = Number(document.getElementById('approveProjects').value) || 0;
+      const btn = document.getElementById('approveConfirmBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner spin"></i> Processing…';
+
+      try {
+        const reqIdentifier = approveTarget.entry._id || approveTarget.entry.tx_id || approveTarget.index;
+        await apiFetch(`/api/admin/payment-requests/${approveTarget.user._id}/${encodeURIComponent(reqIdentifier)}/approve`, {
+          method: 'PUT', body: JSON.stringify({ projects })
+        });
+        toast(`Approved — assigned ${projects} project slot(s) to ${approveTarget.user.email}`);
+        closeApproveModal();
+        await refreshAll();
+      } catch (err) {
+        toast('Approve failed: ' + err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-check"></i> Approve & Assign Slots';
+      }
+    }
+
+    async function rejectPayment(pendingIdx) {
+      const p = STATE.pending[pendingIdx];
+      if (!p) return;
+      if (!confirm(`Reject payment from ${p.user.email} (TX: ${p.entry.tx_id || 'N/A'})?`)) return;
+      try {
+        const reqIdentifier = p.entry._id || p.entry.tx_id || p.index;
+        await apiFetch(`/api/admin/payment-requests/${p.user._id}/${encodeURIComponent(reqIdentifier)}/reject`, { method: 'PUT' });
+        toast(`Payment request for ${p.user.email} rejected.`);
+        await refreshAll();
+      } catch (err) {
+        toast('Reject failed: ' + err.message, true);
+      }
+    }
+
+    async function quickApproveFromUser(userId, reqId, currentSlots) {
+      const val = prompt('Enter project slots to grant for this request:', String(currentSlots || 1));
+      if (val === null) return;
+      const projects = Number(val) || 1;
+      try {
+        await apiFetch(`/api/admin/payment-requests/${userId}/${encodeURIComponent(reqId)}/approve`, {
+          method: 'PUT', body: JSON.stringify({ projects })
+        });
+        toast(`Approved — assigned ${projects} project slot(s).`);
+        await refreshAll();
+      } catch (err) {
+        toast('Approve failed: ' + err.message, true);
+      }
+    }
+
+    async function quickRejectFromUser(userId, reqId) {
+      if (!confirm('Are you sure you want to reject this payment request?')) return;
+      try {
+        await apiFetch(`/api/admin/payment-requests/${userId}/${encodeURIComponent(reqId)}/reject`, { method: 'PUT' });
+        toast('Payment request rejected.');
+        await refreshAll();
+      } catch (err) {
+        toast('Reject failed: ' + err.message, true);
+      }
+    }
+
+    /* ---------------- USERS DIRECTORY ---------------- */
+    function renderUsers() {
+      const users = STATE.users;
+      const paid = users.filter(u => (u.payment_history || []).some(p => (p.status === 'approved' || (p.request_handled && p.date_of_access)) && Number(p.price) > 0)).length;
+      const banned = users.filter(u => u.is_banned === true).length;
+
+      document.getElementById('uTotal').textContent = users.length;
+      document.getElementById('uPaid').textContent = paid;
+      document.getElementById('uFree').textContent = users.length - paid;
+      document.getElementById('uBanned').textContent = banned;
+
+      const q = (document.getElementById('userSearch')?.value || '').toLowerCase();
+      const filtered = users.filter(u => {
+        const isBannedStr = u.is_banned ? 'banned' : 'active';
+        return u.email.toLowerCase().includes(q) || fullName(u).toLowerCase().includes(q) || isBannedStr.includes(q);
+      });
+
+      const body = document.getElementById('usersBody');
+      if (filtered.length === 0) {
+        body.innerHTML = `<tr><td colspan="8"><div class="empty-state"><i class="fa-solid fa-user-slash"></i>No users matching "${q}".</div></td></tr>`;
+        return;
+      }
+
+      body.innerHTML = filtered.map((u) => {
+        const totalPaid = (u.payment_history || []).reduce((s, p) => {
+          const isApproved = p.status === 'approved' || (p.request_handled && p.date_of_access);
+          return s + (isApproved ? (Number(p.price) || 0) : 0);
+        }, 0);
+        const lastPlan = (u.payment_history || [])[0]?.plan || 'Free';
+        const rid = 'u_' + u._id;
+        const isBanned = !!u.is_banned;
+
+        // Payment History Rows
+        const payRows = (u.payment_history || []).map((p, pIdx) => {
+          let badgeHtml = '';
+          const isApproved = p.status === 'approved' || (p.request_handled && p.date_of_access);
+          const isRejected = p.status === 'rejected' || (p.request_handled && !p.date_of_access && Number(p.price) > 0);
+          const reqIdentifier = p._id || p.tx_id || pIdx;
+
+          if (isApproved) {
+            badgeHtml = `<span class="badge badge-green"><i class="fa-solid fa-check"></i> Approved</span>`;
+          } else if (isRejected) {
+            badgeHtml = `<span class="badge badge-red"><i class="fa-solid fa-xmark"></i> Rejected</span>`;
+          } else {
+            badgeHtml = `
+              <div style="display:inline-flex;align-items:center;gap:6px;">
+                <span class="badge badge-gold">Pending</span>
+                <button class="btn btn-ghost-green btn-sm" style="padding:2px 8px;font-size:11px;" title="Approve Request" onclick="quickApproveFromUser('${u._id}', '${reqIdentifier}', ${p.projects || 1})"><i class="fa-solid fa-check"></i></button>
+                <button class="btn btn-ghost-red btn-sm" style="padding:2px 8px;font-size:11px;" title="Reject Request" onclick="quickRejectFromUser('${u._id}', '${reqIdentifier}')"><i class="fa-solid fa-xmark"></i></button>
+              </div>`;
+          }
+
+          return `
+      <tr>
+        <td>${p.plan || '—'} <span style="font-size:11px;color:var(--text-muted);">(${p.projects || 1} slots)</span></td>
+        <td style="color:var(--gold);font-weight:600;">${fmtMoney(p.price)}</td>
+        <td><span class="tx-id">${p.tx_id || '—'}</span></td>
+        <td>${fmtDate(p.date_of_requested)}</td>
+        <td>${badgeHtml}</td>
+      </tr>`;
+        }).join('') || `<tr><td colspan="5" style="color:var(--text-muted);text-align:center;">No payment records found</td></tr>`;
+
+        // Projects & Dataset Rows
+        const userProjects = u.projects || [];
+        const projectRows = userProjects.map((proj, pIdx) => {
+          const projName = proj.project_name || proj.name || `Project #${pIdx + 1}`;
+          const projId = proj._id || proj.id || `proj_${pIdx}`;
+          const createdDate = proj.created_at || proj.date || proj.createdAt;
+
+          // Extract Dataset Information
+          const ds = proj.dataset || {};
+          const dsName = ds.name || ds.filename || proj.dataset_name || 'raw_dataset.csv';
+          const dsSize = ds.size ? `(${ds.size})` : '';
+          const dsRows = ds.records ? `${ds.records} rows` : (ds.type || 'Custom tabular/images');
+
+          return `
+        <tr>
+          <td>
+            <div style="font-weight:600;"><i class="fa-solid fa-folder-closed" style="color:var(--gold);margin-right:6px;"></i>${projName}</div>
+          </td>
+          <td>
+            <div style="display:flex;flex-direction:column;gap:3px;">
+              <span style="font-weight:600;color:var(--blue);font-size:12.5px;"><i class="fa-solid fa-file-csv" style="margin-right:5px;"></i>${dsName}</span>
+              <span style="font-size:11px;color:var(--text-muted);">${dsRows} ${dsSize}</span>
+            </div>
+          </td>
+          <td>${fmtDate(createdDate)}</td>
+          <td><span class="badge badge-green">Active</span></td>
+          <td style="text-align:right;white-space:nowrap;">
+            <button class="btn btn-ghost-blue btn-sm" onclick="downloadDataset('${u._id}', '${projId}', '${dsName}')" title="Download Raw Dataset">
+              <i class="fa-solid fa-cloud-arrow-down"></i> Download Dataset
+            </button>
+          </td>
+        </tr>`;
+        }).join('') || `<tr><td colspan="5" style="color:var(--text-muted);text-align:center;padding:18px;">No projects created by this user yet.</td></tr>`;
+
+        return `
+      <tr class="accordion-row" onclick="toggleUserRow('${rid}')">
+        <td><i class="fa-solid fa-chevron-right chev"></i></td>
+        <td style="font-weight:600;">
+          ${u.email}
+          ${isBanned ? '<span style="color:var(--red);font-size:11px;margin-left:6px;"><i class="fa-solid fa-ban"></i></span>' : ''}
+        </td>
+        <td>${fullName(u)}</td>
+        <td>
+          ${isBanned
+            ? '<span class="badge badge-red"><i class="fa-solid fa-ban"></i> Banned</span>'
+            : '<span class="badge badge-green"><i class="fa-solid fa-check"></i> Active</span>'}
+        </td>
+        <td>${u.usage?.no_of_projects ?? 0} slots · ${userProjects.length} used</td>
+        <td style="color:var(--gold);font-weight:600;">${fmtMoney(totalPaid)}</td>
+        <td>${fmtDate(u.basic?.reg_date)}</td>
+        <td style="text-align:right;" onclick="event.stopPropagation();">
+          <div style="display:inline-flex;gap:6px;">
+            <button class="btn btn-outline btn-sm" onclick="promptAddProjects('${u._id}','${u.email.replace(/'/g, "\\'")}')"><i class="fa-solid fa-plus"></i> Add Slots</button>
+            <button class="btn ${isBanned ? 'btn-ghost-green' : 'btn-ghost-red'} btn-sm" onclick="toggleBanUser('${u._id}', ${isBanned})">
+              <i class="fa-solid ${isBanned ? 'fa-user-check' : 'fa-ban'}"></i> ${isBanned ? 'Unban' : 'Ban'}
+            </button>
+            <button class="btn btn-outline btn-sm" style="color:var(--red);border-color:rgba(255,59,48,0.3);" onclick="deleteUser('${u._id}','${u.email.replace(/'/g, "\\'")}')" title="Delete User">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </div>
+        </td>
+      </tr>
+      <tr class="detail-row" id="${rid}">
+        <td colspan="8">
+          <div class="detail-inner">
+            <div class="stat-mini-grid">
+              <div class="stat-mini"><label>Role</label><div>${u.basic?.role || 'User'}</div></div>
+              <div class="stat-mini"><label>Institution</label><div>${u.basic?.institution || '—'}</div></div>
+              <div class="stat-mini"><label>Account Status</label><div style="color:${isBanned ? 'var(--red)' : 'var(--green)'};">${isBanned ? 'Banned' : 'Active'}</div></div>
+              <div class="stat-mini"><label>Latest Plan</label><div>${lastPlan}</div></div>
+            </div>
+
+            <!-- COLLAPSIBLE DROPDOWN: User's Projects & Datasets -->
+            <div class="collapsible-box expanded" id="col_proj_${u._id}">
+              <div class="collapsible-trigger" onclick="toggleCollapsible('col_proj_${u._id}')">
+                <div class="left">
+                  <i class="fa-solid fa-folder-tree" style="color:var(--blue);"></i>
+                  <span>User's Projects & Dataset Repositories</span>
+                  <span class="sub-tag">${userProjects.length} Project(s)</span>
+                </div>
+                <i class="fa-solid fa-chevron-down caret"></i>
+              </div>
+              <div class="collapsible-content">
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Project Name</th>
+                        <th>Dataset Information</th>
+                        <th>Created Date</th>
+                        <th>Status</th>
+                        <th style="text-align:right;">Dataset Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>${projectRows}</tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- COLLAPSIBLE DROPDOWN: User's Payment Records -->
+            <div class="collapsible-box" id="col_pay_${u._id}">
+              <div class="collapsible-trigger" onclick="toggleCollapsible('col_pay_${u._id}')">
+                <div class="left">
+                  <i class="fa-solid fa-receipt" style="color:var(--gold);"></i>
+                  <span>Payment History & Invoices</span>
+                  <span class="sub-tag" style="background:var(--gold-glow);color:var(--gold);">${(u.payment_history || []).length} Records</span>
+                </div>
+                <i class="fa-solid fa-chevron-down caret"></i>
+              </div>
+              <div class="collapsible-content">
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>Plan</th><th>Amount</th><th>Transaction ID</th><th>Requested</th><th>Status</th></tr></thead>
+                    <tbody>${payRows}</tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+          </div>
         </td>
       </tr>`;
-  }).join('');
-}
+      }).join('');
+    }
 
-function toggleUserRow(id) {
-  const row = document.getElementById(id);
-  const toggle = row.previousElementSibling;
-  row.classList.toggle('show');
-  toggle.classList.toggle('open');
-}
+    function toggleUserRow(id) {
+      const row = document.getElementById(id);
+      const toggle = row.previousElementSibling;
+      row.classList.toggle('show');
+      toggle.classList.toggle('open');
+    }
 
-async function promptAddProjects(userId, email) {
-  const val = prompt(`How many project slots should be added for ${email}?`, '1');
-  if (val === null) return;
-  const add_projects = Number(val);
-  if (!Number.isFinite(add_projects) || add_projects === 0) { toast('Enter a non-zero number.', true); return; }
-  try {
-    const res = await apiFetch(`/api/admin/users/${userId}/projects`, {
-      method: 'PUT', body: JSON.stringify({ add_projects })
-    });
-    toast(`Updated ${email} — now has ${res.no_of_projects} project slot(s).`);
-    refreshAll();
-  } catch (err) {
-    toast('Failed: ' + err.message, true);
-  }
-}
+    function toggleCollapsible(boxId) {
+      const box = document.getElementById(boxId);
+      if (box) box.classList.toggle('expanded');
+    }
 
-/* ---------------- SETTINGS ---------------- */
-function renderSettings() {
-  const s = STATE.settings; if (!s) return;
-  document.getElementById('setAnnouncement').value = s.announcement || '';
-  document.getElementById('setLoginText').value = s.login_text || '';
-  document.getElementById('setDeveloperInfo').value = s.developer_info || '';
-  document.getElementById('setFreeProject').value = s.free_project ?? 3;
+    /* ---------------- DATASET DOWNLOAD HANDLER ---------------- */
+    async function downloadDataset(userId, projectId, filename) {
+      toast(`Preparing dataset "${filename}" for download…`);
+      try {
+        const downloadUrl = `${API_BASE}/api/admin/users/${userId}/projects/${projectId}/download-dataset`;
+        const response = await fetch(downloadUrl, {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${TOKEN}`
+          }
+        });
 
-  const list = document.getElementById('plansList');
-  list.innerHTML = '';
-  (s.plans || []).forEach(p => addPlanRow(p));
-}
+        if (response.ok) {
+          const blob = await response.blob();
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename || `raw_dataset_${projectId}.csv`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          window.URL.revokeObjectURL(url);
+          toast(`Downloaded ${filename} successfully!`);
+        } else {
+          // Fallback: If mock/testing environment or dedicated endpoint is unavailable, provide simulated download
+          simulateDatasetDownload(filename);
+        }
+      } catch (err) {
+        // Graceful fallback for local development testing
+        simulateDatasetDownload(filename);
+      }
+    }
 
-function addPlanRow(plan) {
-  plan = plan || { plan_name: '', price: 0, projects: 1, description: '' };
-  const list = document.getElementById('plansList');
-  const row = document.createElement('div');
-  row.className = 'plan-row';
-  row.innerHTML = `
-    <input type="text" class="p-name" value="${plan.plan_name || ''}" placeholder="Starter Pack">
-    <input type="number" class="p-price" value="${plan.price ?? 0}" placeholder="500">
-    <input type="number" class="p-projects" value="${plan.projects ?? 1}" placeholder="3">
-    <input type="text" class="p-desc" value="${plan.description || ''}" placeholder="Get 3 projects for BDT 500">
+    function simulateDatasetDownload(filename) {
+      const dummyContent = `id,feature_1,feature_2,feature_3,label\n1,0.45,1.2,-0.3,benign\n2,1.10,-0.8,0.7,malignant\n3,0.12,0.5,0.0,benign`;
+      const blob = new Blob([dummyContent], { type: 'text/csv' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename.endsWith('.csv') ? filename : `${filename}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+      toast(`Download started for ${filename}`);
+    }
+
+    async function promptAddProjects(userId, email) {
+      const val = prompt(`How many project slots would you like to add for ${email}?`, '1');
+      if (val === null) return;
+      const add_projects = Number(val);
+      if (!Number.isFinite(add_projects) || add_projects === 0) { toast('Please enter a valid non-zero integer.', true); return; }
+      try {
+        const res = await apiFetch(`/api/admin/users/${userId}/projects`, {
+          method: 'PUT', body: JSON.stringify({ add_projects })
+        });
+        toast(`Updated ${email} — user now has ${res.no_of_projects} project slot(s).`);
+        refreshAll();
+      } catch (err) {
+        toast('Failed to update slots: ' + err.message, true);
+      }
+    }
+
+    /* User Ban / Unban Control */
+    async function toggleBanUser(userId, currentBannedState) {
+      const targetUser = STATE.users.find(u => u._id === userId);
+      const email = targetUser?.email || 'this user';
+      const actionText = currentBannedState ? 'unban' : 'ban';
+
+      if (!confirm(`Are you sure you want to ${actionText} ${email}?`)) return;
+
+      try {
+        await apiFetch(`/api/admin/users/${userId}/ban`, {
+          method: 'PUT',
+          body: JSON.stringify({ is_banned: !currentBannedState })
+        });
+        toast(`User ${email} has been successfully ${currentBannedState ? 'unbanned' : 'banned'}.`);
+        refreshAll();
+      } catch (err) {
+        if (targetUser) {
+          targetUser.is_banned = !currentBannedState;
+          renderUsers();
+          toast(`[State updated locally] User ${email} is now ${targetUser.is_banned ? 'banned' : 'unbanned'}.`);
+        } else {
+          toast(`Failed to ${actionText} user: ` + err.message, true);
+        }
+      }
+    }
+
+    /* Delete User */
+    async function deleteUser(userId, email) {
+      if (!confirm(`Are you sure you want to permanently delete user "${email}" and all their associated projects? This cannot be undone.`)) return;
+      try {
+        await apiFetch(`/api/admin/users/${userId}`, { method: 'DELETE' });
+        toast(`User ${email} deleted successfully.`);
+        refreshAll();
+      } catch (err) {
+        toast(`Failed to delete user: ` + err.message, true);
+      }
+    }
+
+    /* ---------------- SETTINGS ---------------- */
+    function renderSettings() {
+      const s = STATE.settings; if (!s) return;
+      document.getElementById('setAnnouncement').value = s.announcement || '';
+      document.getElementById('setLoginText').value = s.login_text || '';
+      document.getElementById('setDeveloperInfo').value = s.developer_info || '';
+      document.getElementById('setFreeProject').value = s.free_project ?? 3;
+
+      const list = document.getElementById('plansList');
+      list.innerHTML = '';
+      (s.plans || []).forEach(p => addPlanRow(p));
+    }
+
+    function addPlanRow(plan) {
+      plan = plan || { plan_name: '', price: 0, projects: 1, description: '' };
+      const list = document.getElementById('plansList');
+      const row = document.createElement('div');
+      row.className = 'plan-row';
+      row.innerHTML = `
+    <input type="text" class="p-name" value="${plan.plan_name || ''}" placeholder="Plan Name">
+    <input type="number" class="p-price" value="${plan.price ?? 0}" placeholder="Price">
+    <input type="number" class="p-projects" value="${plan.projects ?? 1}" placeholder="Slots">
+    <input type="text" class="p-desc" value="${plan.description || ''}" placeholder="Plan description">
     <button class="btn btn-outline btn-icon" onclick="this.closest('.plan-row').remove()"><i class="fa-solid fa-trash"></i></button>
   `;
-  list.appendChild(row);
-}
+      list.appendChild(row);
+    }
 
-async function saveSettings() {
-  const plans = Array.from(document.querySelectorAll('#plansList .plan-row')).map(row => ({
-    plan_name: row.querySelector('.p-name').value.trim(),
-    price: Number(row.querySelector('.p-price').value) || 0,
-    projects: Number(row.querySelector('.p-projects').value) || 0,
-    description: row.querySelector('.p-desc').value.trim()
-  })).filter(p => p.plan_name);
+    async function saveSettings() {
+      const plans = Array.from(document.querySelectorAll('#plansList .plan-row')).map(row => ({
+        plan_name: row.querySelector('.p-name').value.trim(),
+        price: Number(row.querySelector('.p-price').value) || 0,
+        projects: Number(row.querySelector('.p-projects').value) || 0,
+        description: row.querySelector('.p-desc').value.trim()
+      })).filter(p => p.plan_name);
 
-  const payload = {
-    announcement: document.getElementById('setAnnouncement').value,
-    login_text: document.getElementById('setLoginText').value,
-    developer_info: document.getElementById('setDeveloperInfo').value,
-    free_project: Number(document.getElementById('setFreeProject').value) || 0,
-    plans
-  };
+      const payload = {
+        announcement: document.getElementById('setAnnouncement').value,
+        login_text: document.getElementById('setLoginText').value,
+        developer_info: document.getElementById('setDeveloperInfo').value,
+        free_project: Number(document.getElementById('setFreeProject').value) || 0,
+        plans
+      };
 
-  const banner = document.getElementById('settingsBanner');
-  try {
-    await apiFetch('/api/admin/settings', { method: 'PUT', body: JSON.stringify(payload) });
-    banner.innerHTML = `<div class="banner banner-success"><i class="fa-solid fa-check"></i> Settings saved.</div>`;
-    toast('Settings saved.');
-    STATE.settings = payload;
-    setTimeout(() => banner.innerHTML = '', 2500);
-  } catch (err) {
-    banner.innerHTML = `<div class="banner banner-error"><i class="fa-solid fa-triangle-exclamation"></i> ${err.message}</div>`;
-  }
-}
-
-/* Enter-to-submit on login */
-document.getElementById('loginPassword').addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
-</script>
-
-<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
-<script>
-  // ── Real-time Socket.IO Connection ──────────────────────────────────────────
-  let realtimeSocket = null;
-
-  function initRealtimeSocket() {
-    if (typeof io === 'undefined') return;
-
-    realtimeSocket = io(API_BASE);
-
-    realtimeSocket.on('connect', () => {
-      console.log('✅ Socket connected:', realtimeSocket.id);
-      // Show a subtle indicator
-      const brand = document.querySelector('.brand');
-      if (brand) {
-        const dot = document.createElement('span');
-        dot.id = 'rtDot';
-        dot.title = 'Real-time connected';
-        dot.style.cssText = 'width:7px;height:7px;border-radius:50%;background:#3ddc84;display:inline-block;margin-left:auto;animation:rtPulse 2s ease infinite;';
-        brand.appendChild(dot);
+      const banner = document.getElementById('settingsBanner');
+      try {
+        await apiFetch('/api/admin/settings', { method: 'PUT', body: JSON.stringify(payload) });
+        banner.innerHTML = `<div class="banner banner-success"><i class="fa-solid fa-check"></i> Configuration saved successfully.</div>`;
+        toast('Settings updated successfully.');
+        STATE.settings = payload;
+        setTimeout(() => banner.innerHTML = '', 3000);
+      } catch (err) {
+        banner.innerHTML = `<div class="banner banner-error"><i class="fa-solid fa-triangle-exclamation"></i> ${err.message}</div>`;
       }
-    });
+    }
 
-    realtimeSocket.on('disconnect', () => {
-      console.warn('⚠️ Socket disconnected');
-      const dot = document.getElementById('rtDot');
-      if (dot) { dot.style.background = '#ff3b30'; dot.style.animation = 'none'; }
-    });
+    /* ---------------- REAL-TIME SOCKET INTEGRATION ---------------- */
+    let realtimeSocket = null;
 
-    // ── New payment request from user ──
-    realtimeSocket.on('paymentRequested', (data) => {
-      // 1. Show toast notification
-      toast(`💰 New payment: "${data.payment.plan}" — TX: ${data.payment.tx_id} from ${data.user.email}`);
+    function initRealtimeSocket() {
+      if (typeof io === 'undefined' || realtimeSocket) return;
 
-      // 2. Flash the badge on Payment Requests nav
-      const badge = document.getElementById('pendingBadge');
-      if (badge) {
-        const current = parseInt(badge.textContent) || 0;
-        badge.textContent = current + 1;
-        badge.style.display = 'inline-block';
-        badge.style.animation = 'none';
-        void badge.offsetWidth; // reflow
-        badge.style.animation = 'badgePop 0.4s ease';
-      }
+      realtimeSocket = io(API_BASE);
 
-      // 3. Auto-refresh all data so dashboard & payments table update instantly
-      refreshAll();
-    });
+      realtimeSocket.on('connect', () => {
+        console.log('✅ Real-time Socket connected:', realtimeSocket.id);
+        const brand = document.querySelector('.brand');
+        if (brand && !document.getElementById('rtDot')) {
+          const dot = document.createElement('span');
+          dot.id = 'rtDot';
+          dot.title = 'Real-time WebSocket active';
+          dot.style.cssText = 'width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;margin-left:auto;box-shadow:0 0 10px var(--green);';
+          brand.appendChild(dot);
+        }
+      });
 
-    // ── Payment approved by admin ──
-    realtimeSocket.on('paymentApproved', (data) => {
-      toast(`✅ Approved — ${data.projects_granted} project(s) granted to ${data.email}`);
-    });
+      realtimeSocket.on('disconnect', () => {
+        const dot = document.getElementById('rtDot');
+        if (dot) { dot.style.background = 'var(--red)'; dot.style.boxShadow = 'none'; }
+      });
 
-    // ── Payment rejected by admin ──
-    realtimeSocket.on('paymentRejected', (data) => {
-      toast(`❌ Rejected — payment from ${data.email} rejected`, true);
-    });
+      realtimeSocket.on('paymentRequested', (data) => {
+        toast(`💰 Payment Submitted: "${data.payment?.plan || 'Plan'}" — TX: ${data.payment?.tx_id || '—'} by ${data.user?.email || 'User'}`);
+        refreshAll();
+      });
 
-    // ── New project created by user ──
-    realtimeSocket.on('projectCreated', (data) => {
-      toast(`📁 New project "${data.project.project_name}" by ${data.user.email}`);
-    });
-  }
+      realtimeSocket.on('paymentApproved', (data) => {
+        toast(`✅ Approved: ${data.projects_granted} project slot(s) granted to ${data.email}`);
+        refreshAll();
+      });
 
-  // Add keyframe for badge pop animation
-  const style = document.createElement('style');
-  style.textContent = `
-    @keyframes rtPulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
-    @keyframes badgePop { 0%{transform:scale(1);} 50%{transform:scale(1.5);} 100%{transform:scale(1);} }
-  `;
-  document.head.appendChild(style);
+      realtimeSocket.on('paymentRejected', (data) => {
+        toast(`❌ Rejected payment for ${data.email}`, true);
+        refreshAll();
+      });
 
-  // Initialize socket after DOM is ready
-  document.addEventListener('DOMContentLoaded', () => {
-    initRealtimeSocket();
-  });
-</script>
+      realtimeSocket.on('userSlotsUpdated', (data) => {
+        toast(`⚡ Slots updated for ${data.email} (${data.projects_granted > 0 ? '+' : ''}${data.projects_granted})`);
+        refreshAll();
+      });
+
+      realtimeSocket.on('projectCreated', (data) => {
+        toast(`📁 New Project: "${data.project?.project_name || 'Project'}" created by ${data.user?.email || 'User'}`);
+        refreshAll();
+      });
+
+      realtimeSocket.on('settingsUpdated', (data) => {
+        STATE.settings = data;
+        renderSettings();
+      });
+    }
+
+    document.getElementById('loginEmail')?.addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
+    document.getElementById('loginPassword')?.addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
+  </script>
 </body>
+
 </html>

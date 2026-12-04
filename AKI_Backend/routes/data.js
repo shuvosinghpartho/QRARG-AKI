@@ -88,6 +88,9 @@ router.post('/upload', auth, upload.single('file'), async (req, res) => {
         const filePath = req.file.path;
         project.raw_dataset_path = filePath;
         project.modified_dataset_path = filePath; // initially same as raw
+        project.saved_modified_dataset_path = null;
+        project.active_dataset = 'raw';
+        project.intermediate_state = {};
 
         await user.save();
 
@@ -102,6 +105,71 @@ router.post('/upload', auth, upload.single('file'), async (req, res) => {
         });
     } catch (err) {
         console.error('Upload error:', err);
+        res.status(500).json({ message: err.message });
+    }
+});
+
+// POST /api/data/:projectId/select-dataset — select and activate raw vs modified dataset
+router.post('/:projectId/select-dataset', auth, async (req, res) => {
+    try {
+        const { dataset_type } = req.body;
+        if (!dataset_type || !['raw', 'modified'].includes(dataset_type)) {
+            return res.status(400).json({ message: "dataset_type must be either 'raw' or 'modified'" });
+        }
+
+        const user = await User.findById(req.userId);
+        if (!user) return res.status(404).json({ message: 'User not found' });
+
+        const project = user.projects.id(req.params.projectId);
+        if (!project) return res.status(404).json({ message: 'Project not found' });
+
+        if (!project.raw_dataset_path || !fs.existsSync(project.raw_dataset_path)) {
+            return res.status(404).json({ message: 'Raw dataset not found. Please upload a file first.' });
+        }
+
+        if (dataset_type === 'raw') {
+            // Backup current modified dataset path if it represents modifications
+            if (project.modified_dataset_path && 
+                project.modified_dataset_path !== project.raw_dataset_path && 
+                fs.existsSync(project.modified_dataset_path)) {
+                project.saved_modified_dataset_path = project.modified_dataset_path;
+            }
+            // Reset active modified dataset path to original raw dataset
+            project.modified_dataset_path = project.raw_dataset_path;
+            project.active_dataset = 'raw';
+            // Clear outdated intermediate states
+            project.intermediate_state = {};
+            await user.save();
+
+            const { columns, rows, total } = readFile(project.raw_dataset_path);
+            return res.json({
+                message: 'Raw dataset loaded successfully across all pages. Previous modifications reset.',
+                active_dataset: 'raw',
+                columns,
+                rows,
+                total_rows: total
+            });
+        } else {
+            // Modified dataset requested
+            let modPath = project.saved_modified_dataset_path || project.modified_dataset_path;
+            if (!modPath || !fs.existsSync(modPath)) {
+                modPath = project.raw_dataset_path;
+            }
+
+            project.modified_dataset_path = modPath;
+            project.active_dataset = 'modified';
+            await user.save();
+
+            const { columns, rows, total } = readFile(modPath);
+            return res.json({
+                message: 'Modified dataset restored with previous modifications intact.',
+                active_dataset: 'modified',
+                columns,
+                rows,
+                total_rows: total
+            });
+        }
+    } catch (err) {
         res.status(500).json({ message: err.message });
     }
 });
@@ -137,13 +205,17 @@ router.get('/:projectId/modified', auth, async (req, res) => {
         const project = user.projects.id(req.params.projectId);
         if (!project) return res.status(404).json({ message: 'Project not found' });
 
-        const dataPath = project.modified_dataset_path || project.raw_dataset_path;
+        // If user actively selected 'raw', return the raw dataset
+        const dataPath = (project.active_dataset === 'raw')
+            ? project.raw_dataset_path
+            : (project.modified_dataset_path || project.saved_modified_dataset_path || project.raw_dataset_path);
+
         if (!dataPath || !fs.existsSync(dataPath)) {
             return res.status(404).json({ message: 'Dataset not found. Please upload a file first.' });
         }
 
         const { columns, rows, total } = readFile(dataPath);
-        res.json({ columns, rows, total_rows: total });
+        res.json({ columns, rows, total_rows: total, active_dataset: project.active_dataset || 'modified' });
     } catch (err) {
         res.status(500).json({ message: err.message });
     }
@@ -168,6 +240,8 @@ router.post('/:projectId/save-modified', auth, async (req, res) => {
         fs.writeFileSync(modPath, csv_content, 'utf-8');
 
         project.modified_dataset_path = modPath;
+        project.saved_modified_dataset_path = modPath;
+        project.active_dataset = 'modified';
         await user.save();
 
         const { columns, rows, total } = readFile(modPath);
@@ -190,7 +264,15 @@ router.post('/:projectId/reset', auth, async (req, res) => {
             return res.status(404).json({ message: 'Raw dataset not found. Cannot reset.' });
         }
 
+        if (project.modified_dataset_path && 
+            project.modified_dataset_path !== project.raw_dataset_path && 
+            fs.existsSync(project.modified_dataset_path)) {
+            project.saved_modified_dataset_path = project.modified_dataset_path;
+        }
+
         project.modified_dataset_path = project.raw_dataset_path;
+        project.active_dataset = 'raw';
+        project.intermediate_state = {};
         await user.save();
 
         const { columns, rows, total } = readFile(project.raw_dataset_path);
@@ -209,7 +291,10 @@ router.get('/:projectId/info', auth, async (req, res) => {
         const project = user.projects.id(req.params.projectId);
         if (!project) return res.status(404).json({ message: 'Project not found' });
 
-        const dataPath = project.modified_dataset_path || project.raw_dataset_path;
+        const dataPath = (project.active_dataset === 'raw')
+            ? project.raw_dataset_path
+            : (project.modified_dataset_path || project.saved_modified_dataset_path || project.raw_dataset_path);
+
         if (!dataPath || !fs.existsSync(dataPath)) {
             return res.status(404).json({ message: 'Dataset not found' });
         }
@@ -238,6 +323,27 @@ router.get('/:projectId/info', auth, async (req, res) => {
 
             const dtype = isNumeric ? 'numeric' : 'object';
 
+            let mean = null, median = null, most_frequent = null;
+            if (nonNullValues.length > 0) {
+                if (isNumeric) {
+                    const nums = nonNullValues.map(Number).filter(n => !isNaN(n)).sort((a, b) => a - b);
+                    if (nums.length > 0) {
+                        mean = nums.reduce((a, b) => a + b, 0) / nums.length;
+                        const mid = Math.floor(nums.length / 2);
+                        median = nums.length % 2 !== 0 ? nums[mid] : (nums[mid - 1] + nums[mid]) / 2;
+                    }
+                }
+                const counts = {};
+                let maxCount = 0;
+                for (const v of nonNullValues) {
+                    counts[v] = (counts[v] || 0) + 1;
+                    if (counts[v] > maxCount) {
+                        maxCount = counts[v];
+                        most_frequent = v;
+                    }
+                }
+            }
+
             return {
                 column: col,
                 type,          // 'numeric' | 'categorical' | 'date'  ← used by FilteringView
@@ -247,7 +353,10 @@ router.get('/:projectId/info', auth, async (req, res) => {
                 unique_values: uniqueValues.slice(0, 100),
                 // numeric bounds
                 min: isNumeric ? Math.min(...nonNullValues.map(Number)) : null,
-                max: isNumeric ? Math.max(...nonNullValues.map(Number)) : null
+                max: isNumeric ? Math.max(...nonNullValues.map(Number)) : null,
+                mean,
+                median,
+                most_frequent
             };
         });
 

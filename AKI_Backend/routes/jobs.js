@@ -15,7 +15,7 @@ router.post('/', auth, async (req, res) => {
             return res.status(400).json({ message: 'type, project_id, and payload are required' });
         }
 
-        const validTypes = ['clean', 'filter', 'preprocess', 'train', 'predict'];
+        const validTypes = ['clean', 'filter', 'preprocess', 'train', 'predict', 'auto_preprocess'];
         if (!validTypes.includes(type)) {
             return res.status(400).json({ message: `Invalid job type. Must be one of: ${validTypes.join(', ')}` });
         }
@@ -27,6 +27,10 @@ router.post('/', auth, async (req, res) => {
         const project = user.projects.id(project_id);
         if (!project) return res.status(404).json({ message: 'Project not found' });
 
+        const targetDatasetPath = (project.active_dataset === 'raw')
+            ? project.raw_dataset_path
+            : (project.modified_dataset_path || project.saved_modified_dataset_path || project.raw_dataset_path);
+
         const job = new Job({
             type,
             status: 'pending',
@@ -34,7 +38,7 @@ router.post('/', auth, async (req, res) => {
             project_id,
             payload: {
                 ...payload,
-                dataset_path: project.modified_dataset_path || project.raw_dataset_path,
+                dataset_path: targetDatasetPath,
                 raw_dataset_path: project.raw_dataset_path,
                 problem_type: project.problem_type,
                 user_id: req.userId,
@@ -102,14 +106,20 @@ router.post('/:id/apply', auth, async (req, res) => {
 
                 if (job.result.modified_path) {
                     project.modified_dataset_path = job.result.modified_path;
+                    project.saved_modified_dataset_path = job.result.modified_path;
+                    project.active_dataset = 'modified';
                     changed = true;
                 }
 
                 // If training job, save run results
                 if (job.type === 'train' && job.result.run_name && job.result.run_data) {
-                    const runs = project.runs instanceof Map ? project.runs : new Map(Object.entries(project.runs || {}));
-                    runs.set(job.result.run_name, job.result.run_data);
-                    project.runs = Object.fromEntries(runs);
+                    if (!project.runs) project.runs = new Map();
+                    if (project.runs instanceof Map) {
+                        project.runs.set(job.result.run_name, job.result.run_data);
+                    } else {
+                        project.runs[job.result.run_name] = job.result.run_data;
+                    }
+                    project.markModified('runs');
                     changed = true;
                 }
 
@@ -134,7 +144,7 @@ router.post('/:id/apply', auth, async (req, res) => {
 // POST /api/jobs/:projectId/predict
 router.post('/:projectId/predict', auth, async (req, res) => {
     try {
-        const { model_name, features, action = 'single' } = req.body;
+        const { model_name, features, action = 'single', csv_content } = req.body;
         const project_id = req.params.projectId;
 
         const user = await User.findById(req.userId);
@@ -151,9 +161,14 @@ router.post('/:projectId/predict', auth, async (req, res) => {
             payload: {
                 action,
                 feature_values: features,
+                csv_content,
                 user_id: req.userId,
                 project_id,
-                model_name
+                model_name,
+                dataset_path: project.modified_dataset_path || project.raw_dataset_path,
+                target_column: project.deployed_model?.target_column,
+                selected_features: project.deployed_model?.selected_features,
+                problem_type: project.problem_type
             }
         });
         await job.save();
